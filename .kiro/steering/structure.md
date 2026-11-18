@@ -10,11 +10,12 @@ kiosq/
     steering/      # product.md, tech.md, structure.md, escrow-rules.md
     specs/
     hooks/
-  backend/         # Spring Boot app
-    pom.xml
-    Dockerfile
-    src/main/java/com/kiosq/
-    src/main/resources/db/migration/
+  backend/
+    kiosq/         # Spring Boot app (Maven project)
+      pom.xml
+      Dockerfile
+      src/main/java/com/kiosq/
+      src/main/resources/db/migration/
   frontend/        # React + Vite app
     package.json
     vite.config.js
