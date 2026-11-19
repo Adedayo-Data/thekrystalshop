@@ -1,0 +1,60 @@
+# Render Blueprint for the Kiosq backend.
+# The file is not at the repo root, so when you create the Blueprint in the Render
+# dashboard set "Blueprint file path" to: backend/render.yaml
+# Paths below are relative to the repository root.
+services:
+  - type: web
+    name: kiosq-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/kiosq/Dockerfile
+    dockerContext: ./backend/kiosq
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      # prod turns on the real Flutterwave client and its startup checks.
+      # Without it the app would run the stub payment client.
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # JAVA_TOOL_OPTIONS (heap limits for 512 MB) is set in the Dockerfile.
+
+      # Database: external free-tier PostgreSQL (not Render's free Postgres).
+      # JDBC format, for example jdbc:postgresql://host:5432/dbname?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+
+      # Secrets. Render asks for these on first deploy and never stores them in git.
+      - key: JWT_SECRET            # at least 32 characters
+        generateValue: true
+      - key: PIN_ENCRYPTION_KEY    # base64 of exactly 32 bytes. Back it up: losing it makes every stored PIN unreadable.
+        sync: false
+      - key: FLW_SECRET_KEY
+        sync: false
+      - key: FLW_WEBHOOK_SECRET_HASH
+        sync: false
+
+      # Frontend origin for CORS and the payment redirect, for example https://usekiosq.shop
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+      # Settings with safe defaults
+      - key: FLW_BASE_URL
+        value: https://api.flutterwave.com
+      - key: ORDER_EMAIL_DOMAIN
+        value: usekiosq.shop
+      - key: BUYER_FEE_BPS
+        value: "0"
+      - key: SELLER_FEE_BPS
+        value: "0"
+      - key: MIN_FEE_KOBO
+        value: "0"
+      - key: MAX_ORDER_KOBO
+        value: "5000000"
+      - key: RELEASE_MAX_CONFIRMATION_REQUESTS
+        value: "3"
+      - key: RELEASE_CONFIRMATION_INTERVAL
+        value: 6h
