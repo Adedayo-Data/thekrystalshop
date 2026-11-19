@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+    <meta content="mobile_blank" name="shell-type">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <style>
+    @layer base{html,body{width:100%;margin:0;padding:0;min-height:100vh;}
+    body{overscroll-behavior-y:none;background-color:#f9f9f9;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-surface": "#2f3131", "on-background": "#1a1c1c", "surface-dim": "#dadada", "on-primary-fixed": "#1c1b1b", "surface-bright": "#f9f9f9", "secondary-fixed-dim": "#79db8d", "surface-container-low": "#f3f3f3", "on-secondary-fixed": "#00210a", "secondary-container": "#92f5a4", "on-tertiary": "#ffffff", "on-tertiary-fixed-variant": "#314d3e", "on-tertiary-fixed": "#042014", "primary-fixed-dim": "#c9c6c5", "surface": "#f9f9f9", "background": "#f9f9f9", "surface-container-high": "#e8e8e8", "on-error": "#ffffff", "inverse-primary": "#c9c6c5", "primary-container": "#1c1b1b", "tertiary": "#000000", "on-error-container": "#93000a", "outline-variant": "#c4c7c7", "on-primary": "#ffffff", "secondary-fixed": "#95f8a7", "error": "#ba1a1a", "outline": "#747878", "primary-fixed": "#e5e2e1", "surface-variant": "#e2e2e2", "on-secondary": "#ffffff", "tertiary-container": "#042014", "on-surface-variant": "#444748", "inverse-on-surface": "#f0f1f1", "on-surface": "#1a1c1c", "on-secondary-fixed-variant": "#005323", "surface-container": "#eeeeee", "tertiary-fixed-dim": "#afceba", "error-container": "#ffdad6", "tertiary-fixed": "#caead6", "surface-tint": "#5f5e5e", "on-secondary-container": "#007233", "on-primary-container": "#858383", "secondary": "#006d30", "on-primary-fixed-variant": "#474646", "surface-container-lowest": "#ffffff", "primary": "#000000", "on-tertiary-container": "#6d8a79", "surface-container-highest": "#e2e2e2" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "margin": "1rem", "space-xl": "2rem", "space-md": "1rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter": "1rem" }, "fontFamily": { "label-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "currency-display": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "currency-display": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.02em", "fontWeight": "800" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+  <body class="bg-surface text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col pt-safe pb-safe"><main class="flex-1 w-full bg-surface px-gutter"><div class="flex flex-col w-full pb-12">
+<!-- Interactive Dot Grid Canvas Background Simulation & Tactical Zine Canvas -->
+<div class="flex flex-col w-full gap-8">
+<!-- Top Badge / Escrow Micro-Guarantee -->
+<div class="flex items-center justify-between pt-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Lekki • Yaba • Abuja</span>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm">Live System</span>
+</div>
+</div>
+<!-- Hero Section with Hand-Drawn Editorial Ink Accents -->
+<section class="flex flex-col gap-4 relative">
+<!-- Decorative Doodle Accent: Tiny Ink Spark -->
+<div class="flex justify-between items-start"><div class="flex items-center gap-2"><img src="https://lh3.googleusercontent.com/aida/AEtjO1We2RnzZbf2p3-VUENqGJbq1r653GtRKKFkajKBa2Ju5nGo0bF-lz6x_DgqwM_bDdoaRZU1VKPr8kbDafTi48_Wor8vh2bwtH8pICf-ddr1tvj-qC1_h6yHzWM0G1EQiVnF7cyVKG2N3_uhFPv0EQF75rnxeHoYKtlJWknt1EGpljioDCZUWYE2FeV8xSdzC_Tcz7WLLhQaOL1SJZqTQHegN0F1Vv8rGqszc3O41Cf8Vg" alt="Kiosq Logo" class="h-8 object-contain"></div><svg class="text-primary mt-1" fill="none" height="24" viewBox="0 0 32 24" width="32"><path d="M2 12C2 6.47715 6.47715 2 12 2H20C25.5228 2 30 6.47715 30 12C30 17.5228 25.5228 22 20 22H9L3 23L4.5 18C2.9 16.3 2 14.2 2 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path><path d="M10 11H10.01M16 11H16.01M22 11H22.01" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path></svg></div>
+<!-- Main Headline with Physical Label-Maker Inverted Tag -->
+<div class="flex flex-col">
+<h1 class="font-display-lg text-display-lg text-on-surface tracking-tight leading-none">
+          Your 
+          <span class="bg-primary text-on-primary px-3 py-1 inline-block -rotate-1 rounded-sm mx-1 shadow-none">
+            shop
+          </span>
+<br>in the chat.
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-3 max-w-[320px]">
+          Sell on WhatsApp with safe payments and an AI that haggles for you.
+        </p>
+</div>
+<!-- Hero Call-To-Action with Playful Hand-Drawn Arrow Doodle -->
+<div class="flex flex-col gap-2 pt-2 relative">
+<div class="relative flex items-center">
+<button class="w-full bg-primary text-on-primary font-headline-sm text-headline-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform" type="button">
+<span class="">Open your Kiosq</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+<!-- Curled Hand-Drawn Ink Arrow Label -->
+<div class="flex items-center gap-2 pl-4 pt-1">
+<svg class="text-primary" fill="none" height="24" viewBox="0 0 40 24" width="40">
+<path d="M4 18C12 20 28 22 34 6M34 6L28 6M34 6L35 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="font-label-sm text-label-sm text-on-surface-variant italic">Takes less than 60 seconds</span>
+</div>
+</div>
+<!-- Social Proof Strip -->
+<div class="bg-surface-container-high rounded-full px-4 py-2.5 flex items-center justify-center gap-2 mt-1">
+<span class="font-label-md text-label-md text-on-surface flex items-center gap-1.5 text-center">
+<span class="text-primary">⚡</span> Over 4,200 Nigerian sellers thriving on WhatsApp
+        </span>
+</div>
+<!-- Interactive Mockup Receipt/Chat Bubble Peek -->
+<div class="w-full bg-surface-container-lowest rounded-DEFAULT p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md">
+              AI
+            </div>
+<div>
+<p class="font-label-md text-label-md text-on-surface leading-tight">Kiosq Haggler Bot</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Active in dm_uche_lagos</p>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface">Now</span>
+</div>
+<!-- Chat Bubble Simulation -->
+<div class="bg-surface-container p-3 rounded-DEFAULT flex flex-col gap-2">
+<p class="font-body-md text-body-md text-on-surface">
+            “Buyer offered ₦22,000 for Vintage Adire Shirt. Floor is ₦25,000. Counter-offered ₦26,500 with free delivery within Yaba!”
+          </p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+              ₦26,500 Ready for Escrow
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Status: Auto-Negotiating</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Visual Dot Grid Partition Anchor -->
+<div class="w-full h-2 bg-[radial-gradient(#1a1c1c_1px,transparent_1px)] [background-size:8px_8px] opacity-20"></div>
+<!-- Three Doodle Feature Cards -->
+<section class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Built for pure hustle</h2>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface">0% Setup Fee</span>
+</div>
+<!-- Card 1: Share your link -->
+<div class="bg-surface-container-lowest p-5 rounded-DEFAULT flex flex-col gap-3 relative overflow-hidden">
+<!-- Dot-grid subtle background accent -->
+<div class="absolute inset-0 bg-[radial-gradient(#1a1c1c_1px,transparent_1px)] [background-size:12px_12px] opacity-5 pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<!-- Doodle Link Icon -->
+<svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="24">
+<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+</svg>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface">Status Ready</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Share your link</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Post straight to your WhatsApp Status with auto-generated, branded product cards that customers can tap directly.
+          </p>
+</div>
+<!-- Micro Doodle Action Trigger -->
+<div class="pt-1 flex items-center justify-between">
+<button class="text-left font-label-md text-label-md text-on-surface underline underline-offset-4 flex items-center gap-1" type="button">
+            See sample catalog
+            <span class="material-symbols-outlined text-[16px]">north_east</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Let AI haggle -->
+<div class="bg-surface-container-lowest p-5 rounded-DEFAULT flex flex-col gap-3 relative overflow-hidden">
+<div class="absolute inset-0 bg-[radial-gradient(#1a1c1c_1px,transparent_1px)] [background-size:12px_12px] opacity-5 pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<!-- Doodle Brain / Robot Haggle Icon -->
+<svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24">
+<rect height="12" rx="2" width="16" x="4" y="6"></rect>
+<path d="M9 11v.01M15 11v.01"></path>
+<path d="M9 15h6"></path>
+<path d="M12 2v4M2 12h2M20 12h2"></path>
+</svg>
+</div>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-bold">24/7 Closes Deals</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Let AI haggle</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Kiosq AI negotiates fair deals 24/7 without waking you up. It strictly respects your minimum floor price.
+          </p>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<button class="text-left font-label-md text-label-md text-on-surface underline underline-offset-4 flex items-center gap-1" type="button">
+            Test haggler live
+            <span class="material-symbols-outlined text-[16px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Get paid safely -->
+<div class="bg-surface-container-lowest p-5 rounded-DEFAULT flex flex-col gap-3 relative overflow-hidden">
+<div class="absolute inset-0 bg-[radial-gradient(#1a1c1c_1px,transparent_1px)] [background-size:12px_12px] opacity-5 pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<!-- Doodle Safe Lock Icon -->
+<svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="24">
+<rect height="11" rx="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface">Instant ₦ Payout</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Get paid safely</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Buyer funds stay locked in verified escrow until delivery is confirmed by both sides. No more “I have paid, check receipt” fake alerts.
+          </p>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<button class="text-left font-label-md text-label-md text-on-surface underline underline-offset-4 flex items-center gap-1" type="button">
+            How escrow protects you
+            <span class="material-symbols-outlined text-[16px]">verified</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Merchant Visual Proof Gallery Strip -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface">From Balogun to Abuja</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active Kiosqs</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- Photo 1 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-DEFAULT overflow-hidden">
+<img class="w-full h-36 object-cover" data-alt="Editorial black and white documentary photography of a cheerful Lagos fashion boutique merchant styling vibrant Nigerian patterned fabrics in her bright studio shop, high contrast crisp monochrome aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBX-u9wryLR56yDqXiQu3bprUb7DT2qXKe4wlyxQqhfRjBtNDiLASybetYqLudyEyxtDK-sheSgmIE5mDbWioeoxc3OZTGL31pG32E6E4mEI1Cf2YTexWBVJLt2BizO_GB_-ZKYNCRHgTVDlfimMrfHnWbVrYMxjw05hgGX5fmk66NBuve_lFGVuQB3auf3tHAnijR7fYfehoj4gSFZnkGIr8yRgGm0XMX8NwDO1-n">
+<div class="p-2.5 flex flex-col">
+<span class="font-label-md text-label-md text-on-surface truncate">Zara Ankara Vault</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Yaba, Lagos • 180+ Deals</span>
+</div>
+</div>
+<!-- Photo 2 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-DEFAULT overflow-hidden">
+<img class="w-full h-36 object-cover" data-alt="Crisp black and white editorial photo of a creative young male Nigerian tech and sneaker vendor arranging handcrafted leather footwear in an organized retail setting, bright natural daylight studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCmkOTf2Gi6WDBUDsF9jh5Bm8p1mpdjAWTrenu6lhZ2knb1RZga7L913-QANPu_Aox4kq-aa3rygZLLOvOdK48MImMt88CN3D-yC1IleipBYtXwlQXYnpWwU_RfpkZ-Xq7H98UQCRsDDdapHalEW4ppP5GV745cCobx5RsGWN-LNxGPBKqAb4Rn3eIuHpI0Z-yb4XeS-HkIc0S1898uDkibmN2nxznGb-CK-AZ6x8D">
+<div class="p-2.5 flex flex-col">
+<span class="font-label-md text-label-md text-on-surface truncate">Kicks by Emeka</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Wuse II, Abuja • 340+ Deals</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 'How It Works' 4-Step Vertical Strip with Number Badges -->
+<section class="flex flex-col gap-4">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Simple 4-Step Flow</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">How Kiosq works</h2>
+</div>
+<div class="flex flex-col gap-3 relative">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            1
+          </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Snap &amp; List</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Upload your item photo. Kiosq AI automatically drafts the title, description, and suggests fair market pricing.
+            </p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            2
+          </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Post Link</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Share the interactive link directly to your WhatsApp Status, broadcast lists, or Instagram DM with 1 tap.
+            </p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            3
+          </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">AI Bids &amp; Closes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Smart haggling answers inquiries in plain Nigerian English or Pidgin, locking deals within your specified floor price.
+            </p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            4
+          </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Instant Payout</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Delivery is verified via rider code, and ₦ is wired directly to your Nigerian bank account within 3 minutes.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Escrow Trust Seal Component -->
+<section class="bg-surface-container-lowest rounded-DEFAULT p-5 flex flex-col items-center text-center gap-3">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span class="">Held in Escrow Guarantee</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface max-w-[280px]">
+        No stories. 100% protected payments for seller &amp; buyer.
+      </h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-[320px]">
+        Money is held securely in NDIC-insured partner deposit pools until buyer receives the package in good condition.
+      </p>
+<!-- Trust Badges Row -->
+<div class="flex items-center gap-4 pt-1 text-on-surface-variant">
+<span class="font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+          CBN Regulated Rails
+        </span>
+<span class="font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+          Zero Chargebacks
+        </span>
+</div>
+</section>
+<!-- Bottom Launch Banner / Action Card -->
+<section class="bg-primary text-on-primary rounded-DEFAULT p-6 flex flex-col gap-4 relative overflow-hidden">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider">Start Today For Free</span>
+<h3 class="font-headline-lg text-headline-lg text-on-primary leading-tight">
+          Ready to turn WhatsApp chats into closed sales?
+        </h3>
+<p class="font-body-md text-body-md text-primary-fixed-dim mt-1">
+          Join thousands of merchants closing 3x more deals weekly with zero back-and-forth headache.
+        </p>
+</div>
+<button class="w-full bg-surface text-on-surface font-headline-sm text-headline-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform" type="button">
+<span class="">Create My Free Kiosq</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<!-- Hand-Drawn Doodle Note -->
+<div class="flex items-center justify-center gap-1.5 pt-1 text-primary-fixed">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span class="font-label-sm text-label-sm">No credit card or setup fee required</span>
+</div>
+</section>
+<!-- Minimalist Footer -->
+<footer class="flex flex-col gap-6 pt-4 text-on-surface-variant">
+<!-- Fast Links -->
+<div class="flex flex-wrap items-center justify-between gap-3 font-label-md text-label-md text-on-surface">
+<a class="hover:underline" href="#">Seller Terms</a>
+<a class="hover:underline" href="#">Buyer Escrow</a>
+<a class="hover:underline" href="#">Privacy Policy</a>
+<a class="hover:underline" href="#">Support WhatsApp</a>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Kiosq Africa</span>
+<span class="font-label-sm text-label-sm bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface">Lagos, Nigeria</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Licensed payment aggregation powered by CBN-approved financial partners. © 2025 Kiosq Inc.
+        </p>
+</div>
+</footer>
+</div>
+</div></main>
+
+
+
+</body></html>
