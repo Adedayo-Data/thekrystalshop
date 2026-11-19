@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run backend unit tests when a service changes",
+      "trigger": "PostFileSave",
+      "matcher": "backend/kiosq/src/main/java/com/kiosq/.*/(service|crypto)/.*\\.java$",
+      "action": {
+        "type": "command",
+        "command": "cd \"$(git rev-parse --show-toplevel)/backend/kiosq\" && flock -n /tmp/kiosq-unit-tests.lock ./mvnw -q test -Dtest='!*IT' 2>&1 | tail -40 || echo 'Unit tests already running or failed. Check output above.'"
+      }
+    }
+  ]
+}

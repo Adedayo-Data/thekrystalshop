@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Sync backend DTOs to frontend API types",
+      "trigger": "PostFileSave",
+      "matcher": "backend/kiosq/src/main/java/com/kiosq/(.*/dto/.*|common/ErrorCode)\\.java$",
+      "action": {
+        "type": "agent",
+        "prompt": "A backend DTO or the ErrorCode enum was just saved. Update frontend/kiosq/src/types/api.ts so it matches the Java source, then stop. Create the file if it does not exist. Rules: (1) Mirror only classes under backend/kiosq/src/main/java/com/kiosq/**/dto/ plus the ErrorCode enum and the error body { code, message }. Keep one exported interface or type per Java record, same name. (2) Mapping: String -> string; UUID -> string; Instant -> string (ISO-8601 UTC); long, int, Long, Integer -> number (money fields are integer kobo, name them as the Java field does, for example totalKobo); boolean -> boolean; List<T> -> T[]; enums -> string union of their constants; nested records -> their interface. (3) Fields serialised with @JsonInclude(NON_NULL), or nullable by design, are optional (`field?: T`). Fields that can be JSON null are `T | null`. (4) Security: never add a floor price to any public or buyer type; floorPriceKobo belongs only to the seller product type. Never add deliveryPin anywhere except the buyer OrderView type. Never add passwordHash, access token hash, payment reference, checkout link or encrypted PIN fields to any type. If a DTO unexpectedly exposes one of these, add NO such field and tell the user in your reply. (5) Group types with comments: Auth, Public, Buyer, Seller, Admin, Errors. Keep the file free of runtime code (types only). (6) Only edit api.ts. Do not touch components or api clients; if a rename or removal could break a frontend usage, list the affected files in your reply instead of editing them. (7) Finish by running `pnpm exec tsc -b --noEmit` in frontend/kiosq if node_modules exists, and report the result in one or two lines."
+      }
+    }
+  ]
+}
