@@ -13,8 +13,8 @@ In scope:
 - Cloudinary image URL validation driven by the environment variable `CLOUDINARY_CLOUD_NAME` (Requirement 6).
 - V2 indexes on `orders` and `products` (Requirement 4).
 - A single seller dashboard summary endpoint, `GET /api/v1/seller/dashboard`, computed in SQL (Requirement 15).
-- In-memory rate limiting for four path groups (Requirement 16).
-- Buyer order token recovery by phone number, `POST /api/v1/orders/{id}/recover-token` (Requirement 17).
+- In-memory rate limiting for four path groups, plus a per-identifier failed-login throttle (Requirement 16).
+- Buyer order token recovery by phone number, `POST /api/v1/orders/{id}/recover-token`, allowed only in the states CREATED, DELIVERED and DISPUTED (Requirement 17).
 
 Out of scope: see the Out of Scope section at the end.
 
@@ -38,10 +38,12 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 12. **Default floor price.** When `floorPriceKobo` is omitted on create, it defaults to `askingPriceKobo`.
 13. **Seller order visibility.** Seller order endpoints exclude Orders that were never paid (states CREATED, EXPIRED and CANCELLED).
 14. **Dashboard meaning of money values.** `availablePayoutKobo` is money that has been released and is waiting for the admin transfer. It is NOT money the Seller can withdraw. Payouts stay manual in the beta.
-15. **Rate limiter scope.** The rate limiter keeps its state in memory in one backend instance. State resets on restart or when the Render free instance sleeps, which is acceptable for the single instance. Only the four path groups in Requirement 16 are limited.
+15. **Rate limiter scope.** The rate limiter keeps its state in memory in one backend instance. State resets on restart or when the Render free instance sleeps, which is acceptable for the single instance. Only the four path groups and the failed-login throttle in Requirement 16 are limited.
 16. **Client IP.** The client IP is derived from the platform's forwarded header only through Spring's trusted-proxy handling (`server.forward-headers-strategy`). A client-supplied `X-Forwarded-For` value does not let a caller choose a bucket. When no trustworthy address is available, the socket address is used.
-17. **Recovery residual risk.** Order token recovery uses only the buyer phone number as proof. The Seller can see the buyer phone and the order id, so a dishonest Seller could recover the token, read the delivery PIN and mark the order delivered without delivering. This weakens the escrow guarantee. The accepted mitigations for the beta are: rate limits (Requirement 16), an audit entry on every recovery, token rotation (the real buyer's old link visibly stops working and the buyer can recover again), and flagging Requirement 17 for founder sign-off. Safer alternatives for a future version: disable recovery while the Order is in PAID or DISPATCHED, or send a one-time code to the phone.
-18. **Receipt link (frontend-facing, informational).** The receipt link has the form `/orders/{id}#t=<token>`. The query form `?t=` is accepted but never generated. The frontend saves the token to localStorage and strips it from the address bar with `history.replaceState`. This needs no backend change.
+17. **Recovery residual risk.** Order token recovery uses only the buyer phone number as proof, and is allowed only in the states CREATED, DELIVERED and DISPUTED. It is blocked in PAID and DISPATCHED because the Seller can see the buyer phone and the order id, and the buyer order view shows the delivery PIN in those two states. Allowing recovery there would let a dishonest Seller recover the token, read the PIN and mark the order delivered without delivering. Recovery is also blocked in RELEASABLE, PAID_OUT, REFUNDED, EXPIRED and CANCELLED. That main hole is closed. A Seller can still recover a token in CREATED, DELIVERED or DISPUTED, but the buyer order view returns the delivery PIN only in PAID and DISPATCHED, so nothing sensitive is exposed in the three allowed states. Accepted limitation: a buyer who loses the token while the Order is PAID or DISPATCHED cannot recover it by phone and must use the saved receipt link (Assumption 18). Remaining mitigations: the rate limits (Requirement 16), an audit entry on every successful recovery, and token rotation. Future options: a one-time code sent to the phone, or an admin-assisted reset.
+18. **Receipt link (frontend-facing, informational).** The receipt link is generated in the form `/orders/{id}#t=<token>` (approved). The query form `?t=` is accepted but never generated. The frontend saves the token to localStorage and strips it from the address bar with `history.replaceState`. Because the receipt link is the buyer's only backup while the Order is PAID or DISPATCHED (Assumption 17), the frontend prompts the buyer to save it. This needs no backend change.
+19. **Login lockout trade-off.** The failed-login throttle (Requirement 16, criteria 18 to 26) is per identifier, not per IP. Anyone who knows a merchant's email or WhatsApp phone can lock that identifier out of login for up to 15 minutes by sending 10 wrong passwords. This is accepted for the beta because the 60 per minute per-IP limit alone would not stop a slow guessing attack on one account. The per-IP default for `/api/v1/auth/**` is 60 per minute because many merchants share one MTN, Airtel or Glo carrier IP.
+20. **Money display (frontend-facing, informational).** All money fields in the API stay integer kobo. The frontend formats them to naira with a shared `formatNaira(kobo)` helper. This needs no backend change.
 
 ## Glossary
 
@@ -69,6 +71,10 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 - **Rate_Limiter**: The custom in-memory token-bucket servlet filter that limits the paths in Requirement 16.
 - **Client_IP**: The caller address determined as described in Assumption 16.
 - **Recovery_Request**: A call to `POST /api/v1/orders/{id}/recover-token` with body `{ "buyerPhone": "..." }`.
+- **Recovery_Allowed_State**: One of the Order states CREATED, DELIVERED or DISPUTED, the only states in which a Recovery_Request can succeed.
+- **Valid_Password**: A password of at least 8 characters whose UTF-8 encoding is at most 72 bytes long (BCrypt ignores bytes after the 72nd).
+- **Login_Throttle**: The in-memory component, separate from the Rate_Limiter servlet filter, that counts failed login attempts per Login_Identifier_Key.
+- **Login_Identifier_Key**: The normalised login identifier: the trimmed, lowercased email when a seller `identifier` contains `@`, otherwise the Normalised_Phone, for seller login, and the trimmed, lowercased email for admin login. Seller login and admin login use separate key spaces.
 - **Visible_Order**: An Order whose state is not CREATED, EXPIRED or CANCELLED.
 - **Order_Access_Token**: The opaque token that identifies the buyer for one Order (from the escrow spec).
 - **Error_Shape**: The JSON error body `{ "code": "...", "message": "..." }` with no other top-level fields.
@@ -86,7 +92,7 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 2. THE Kiosq_API SHALL require `fullName` and `storeName` to each be 1 to 100 characters after trimming, store the trimmed values, and SHALL reject a violating request (including a missing, null or whitespace-only value) with HTTP 400, the error code `VALIDATION_ERROR` and a message naming the invalid field, and create no Seller.
 3. THE Kiosq_API SHALL require `email` to be a syntactically valid email address of 1 to 254 characters after trimming, store it trimmed and lowercased, and reject a violating request (including a missing or null value) with HTTP 400, `VALIDATION_ERROR` and a message naming the field, and create no Seller.
 4. THE Kiosq_API SHALL require `whatsappPhone` to be a valid Nigerian number under the order-creation phone rule, store its Normalised_Phone, and reject a violating request (including a missing or null value) with HTTP 400, `VALIDATION_ERROR` and a message naming the field, and create no Seller.
-5. THE Kiosq_API SHALL require `password` to be 8 to 72 characters long, store it without trimming or altering it, and reject a violating request (including a missing or null value) with HTTP 400, `VALIDATION_ERROR` and a message naming the field, and create no Seller.
+5. THE Kiosq_API SHALL require `password` to be a Valid_Password (at least 8 characters and at most 72 bytes in its UTF-8 encoding), store it without trimming or altering it, and reject a violating request (including a missing or null value) with HTTP 400, `VALIDATION_ERROR` and a message naming `password`, and create no Seller.
 6. THE Kiosq_API SHALL store the password only as a BCrypt hash.
 7. IF the lowercased `email` already belongs to a Seller, THEN THE Kiosq_API SHALL reject the request with HTTP 409, the error code `CONFLICT` and a message naming `email`, and create no Seller.
 8. IF the Normalised_Phone already belongs to a Seller, THEN THE Kiosq_API SHALL reject the request with HTTP 409, the error code `CONFLICT` and a message naming `whatsappPhone`, and create no Seller.
@@ -114,6 +120,7 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 11. THE Kiosq_API SHALL allow `POST /api/v1/auth/register`, `POST /api/v1/auth/login` and `POST /api/v1/auth/admin/login` without authentication.
 12. IF a login request body is not valid JSON, or `identifier`, `email` or `password` is not a string, THEN THE Kiosq_API SHALL return HTTP 400 with the error code `VALIDATION_ERROR` and perform no account lookup.
 13. IF `identifier`, `email` or `password` exceeds 254 characters, THEN THE Kiosq_API SHALL return HTTP 400 with the error code `VALIDATION_ERROR` and perform no account lookup and no BCrypt comparison.
+14. IF a login request passes the validation in criteria 5, 12 and 13 and the Login_Throttle has no remaining allowance for its Login_Identifier_Key, THEN THE Kiosq_API SHALL return HTTP 429 `RATE_LIMITED` as defined in Requirement 16 without looking up the password hash and without a BCrypt comparison.
 
 ### Requirement 3: Initial Admin Seed
 
@@ -126,7 +133,7 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 3. WHEN the Kiosq_API is started any number of times, including two instances starting at the same time against the same database, THE Initial_Admin_Seeder SHALL leave exactly one Admin created by the seed, and a startup that loses the race SHALL continue startup without an error.
 4. WHEN the Kiosq_API starts and both `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` are unset or blank, THE Initial_Admin_Seeder SHALL log one INFO line stating that no initial admin was seeded, SHALL create no Admin, and SHALL continue startup.
 5. IF exactly one of `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` is set and non-blank, THEN THE Initial_Admin_Seeder SHALL log one WARN line naming the missing variable, create no Admin, and continue startup.
-6. IF `INITIAL_ADMIN_EMAIL` is not a valid email address of at most 254 characters, or `INITIAL_ADMIN_PASSWORD` is shorter than 8 characters or longer than 72 bytes, THEN THE Initial_Admin_Seeder SHALL log one WARN line naming each invalid variable, create no Admin, and continue startup.
+6. IF `INITIAL_ADMIN_EMAIL` is not a valid email address of at most 254 characters, or `INITIAL_ADMIN_PASSWORD` is not a Valid_Password (fewer than 8 characters, or a UTF-8 encoding longer than 72 bytes), THEN THE Initial_Admin_Seeder SHALL log one WARN line naming each invalid variable, create no Admin, and continue startup.
 7. THE Initial_Admin_Seeder SHALL NOT write the value of `INITIAL_ADMIN_PASSWORD` or its BCrypt hash to any log output.
 8. THE Kiosq_API SHALL list `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`, `JWT_SELLER_TTL`, `JWT_ADMIN_TTL` and `CLOUDINARY_CLOUD_NAME` by name only, with no value after the name, in the backend `.env.example` (together with any rate-limit variable that Requirement 16 makes environment-configurable), and SHALL list `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` and `CLOUDINARY_CLOUD_NAME` in the existing `backend/render.yaml` with `sync: false`, so that the existing `.env.example` test keeps passing.
 
@@ -300,9 +307,11 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 7. THE test suite SHALL include a jqwik property test running at least 500 generated cases that verifies, for generated Seller pairs and generated order sets across all states, that each Dashboard_Summary field equals the value computed by an independent in-test oracle, and that orders of the other Seller never change the result.
 8. THE test suite SHALL include a jqwik property test running at least 500 generated cases that verifies Cloudinary_Image_URL validation accepts only the exact host, cloud name and `/image/upload/` prefix, and rejects look-alikes (another cloud name, `res.cloudinary.com.evil.com`, userinfo, an explicit port, a `..` segment, the `http` scheme).
 9. THE test suite SHALL include a jqwik property test running at least 200 generated cases that verifies, with a controllable clock, that a token bucket never admits more than its capacity under N concurrent callers and refills at the configured rate.
-10. THE test suite SHALL include a jqwik property test running at least 200 generated cases that verifies phone normalisation in the Recovery_Request is idempotent and that a wrong phone, a missing phone and a nonexistent order produce identical responses.
-11. THE test suite SHALL include Testcontainers integration tests for each of these scenarios: recover-token rotation (the old token is rejected, the new token is accepted, one `ORDER_TOKEN_RECOVERED` audit row exists), HTTP 429 with a `Retry-After` header on each of the four covered path groups, the dashboard aggregate against seeded orders, existence of the three V2 indexes, and the Initial_Admin_Seeder scenarios from criterion 5.
+10. THE test suite SHALL include a jqwik property test running at least 200 generated cases that verifies phone normalisation in the Recovery_Request is idempotent and that a wrong phone, a missing phone, a nonexistent order and an Order in any of the seven blocked states (with the correct phone) produce identical responses.
+11. THE test suite SHALL include Testcontainers integration tests for each of these scenarios: recover-token succeeds in each of the three Recovery_Allowed_States CREATED, DELIVERED and DISPUTED with rotation (the old token is rejected, the new token is accepted, one `ORDER_TOKEN_RECOVERED` audit row exists), recover-token with the correct phone returns the identical 403 `FORBIDDEN` body in each of the seven blocked states PAID, DISPATCHED, RELEASABLE, PAID_OUT, REFUNDED, EXPIRED and CANCELLED with no audit row and an unchanged token hash, HTTP 429 with a `Retry-After` header on each of the four covered path groups, the 11th login attempt for one identifier returning 429 after 10 failures (including when the 11th carries the correct password), the 60 per minute per-IP boundary on `/api/v1/auth/**` (the 60th request admitted and the 61st rejected with 429), the dashboard aggregate against seeded orders, existence of the three V2 indexes, and the Initial_Admin_Seeder scenarios from criterion 5.
 12. THE test suite SHALL set the property `kiosq.cloudinary.cloud-name` (through the `DynamicPropertySource` registration in `AbstractPostgresIT` and in every other test context), and SHALL set high rate limits in the default test configuration so that existing tests keep passing, with integration tests able to lower the limits through configuration.
+13. THE test suite SHALL include a jqwik property test running at least 200 generated cases, with a controllable clock, that verifies for the Login_Throttle: no more than 10 failed attempts are evaluated per 15-minute window per Login_Identifier_Key, a successful login clears the failure count, the 11th attempt inside the window returns `RATE_LIMITED` even with the correct password, a 400 outcome consumes no allowance, unknown accounts are counted exactly like known accounts, and the allowance returns after the window passes.
+14. THE test suite SHALL include a jqwik property test running at least 500 generated cases, including multi-byte characters, that verifies a password is accepted if and only if it has at least 8 characters and its UTF-8 encoding is at most 72 bytes, and that a rejected password yields `VALIDATION_ERROR` naming `password`.
 
 ### Requirement 15: Seller Dashboard Summary
 
@@ -332,7 +341,7 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 #### Acceptance Criteria
 
 1. THE Rate_Limiter SHALL be a custom in-memory token-bucket servlet filter that uses no external service, and its state SHALL be per instance and reset on restart.
-2. THE Rate_Limiter SHALL limit requests to `/api/v1/auth/**` per Client_IP, with a default of 10 requests per minute.
+2. THE Rate_Limiter SHALL limit requests to `/api/v1/auth/**` per Client_IP, with a default of 60 requests per minute, because many merchants share one carrier IP.
 3. THE Rate_Limiter SHALL limit `POST /api/v1/orders/{id}/recover-token` per order id with a default of 5 requests per hour AND per Client_IP with a default of 20 requests per hour, and a request SHALL be admitted only when both buckets have capacity.
 4. THE Rate_Limiter SHALL consume tokens for every recover-token attempt, whether the attempt succeeds or fails.
 5. THE Rate_Limiter SHALL limit `POST /api/v1/seller/orders/{id}/deliver` per Client_IP, with a default of 60 requests per minute.
@@ -341,33 +350,42 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 8. IF a request exceeds a limit, THEN THE Rate_Limiter SHALL respond with HTTP 429, the error code `RATE_LIMITED`, a generic message in the Error_Shape, and a `Retry-After` header holding a whole number of seconds that is at least 1 and equals the time until a token is available.
 9. IF a request is blocked, THEN THE Rate_Limiter SHALL change no state, write no audit entry, and neither read nor log the request body.
 10. THE Rate_Limiter SHALL run before authentication and request body parsing for the covered paths.
-11. THE Rate_Limiter SHALL NOT limit any path outside criteria 2 to 6, including order creation and product endpoints.
+11. THE Rate_Limiter SHALL NOT limit any path outside criteria 2 to 6, including order creation and product endpoints, and the Login_Throttle in criteria 18 to 26 SHALL be the only other limit.
 12. THE Rate_Limiter SHALL derive the Client_IP as described in Assumption 16, so that a client-supplied `X-Forwarded-For` header does not let a caller choose a bucket.
 13. THE Rate_Limiter SHALL keep at most 10,000 live buckets, evict buckets idle for 1 hour, and WHEN the cap is reached SHALL evict the oldest idle buckets first.
 14. IF eviction cannot free space when the cap is reached, THEN THE Rate_Limiter SHALL reject the request with HTTP 429 `RATE_LIMITED` (it SHALL NOT admit the request unlimited).
 15. WHEN N requests arrive concurrently for one bucket, THE Rate_Limiter SHALL admit at most the bucket capacity of them.
 16. THE Rate_Limiter SHALL NOT log tokens, PINs, phone numbers or request bodies, and SHALL log at most the path pattern and a truncated or hashed IP at WARN level, throttled so that a flood does not produce a log flood.
 17. THE Kiosq_API SHALL let integration tests raise or lower the limits through configuration.
+18. THE Login_Throttle SHALL count failed login attempts per Login_Identifier_Key, independent of Client_IP, with a default of 10 failed attempts per 15 minutes, configurable through `kiosq.ratelimit.login-failures.max` and `kiosq.ratelimit.login-failures.window`.
+19. WHEN a login request has passed validation and its Login_Identifier_Key has already used its allowance of failed attempts within the window, THE Kiosq_API SHALL return HTTP 429, the error code `RATE_LIMITED` and a `Retry-After` header holding a whole number of seconds, at least 1, equal to the time until the oldest failure leaves the window.
+20. WHILE a Login_Identifier_Key has no remaining allowance, THE Kiosq_API SHALL return the 429 response without looking up the account, without checking the password and without a BCrypt comparison, so that a correct password gets the same response as a wrong one.
+21. WHEN a login attempt ends in HTTP 401 (including an unknown account), THE Login_Throttle SHALL record one failure for its Login_Identifier_Key, and a request that ends in HTTP 400 or HTTP 429 SHALL NOT record a failure.
+22. WHEN a login attempt succeeds, THE Login_Throttle SHALL clear the failure count of its Login_Identifier_Key.
+23. THE Login_Throttle SHALL count unknown accounts exactly like known accounts, so that the throttle and its 429 response do not reveal whether an account exists.
+24. THE Login_Throttle SHALL reserve each attempt atomically before the password comparison, so that N concurrent requests for one Login_Identifier_Key cause at most 10 password comparisons per window.
+25. THE Login_Throttle SHALL hold the Login_Identifier_Key in memory only as a SHA-256 hash, and SHALL NOT log the identifier, its hash or the password.
+26. THE Login_Throttle SHALL apply the same memory bounds and eviction rules as criteria 13 and 14 (at most 10,000 live entries, entries idle for 1 hour evicted, oldest idle entries evicted first, and rejection with 429 `RATE_LIMITED` when eviction cannot free space), with its state per instance and reset on restart.
 
 ### Requirement 17: Order Token Recovery
 
 **User Story:** As a buyer who lost my order link, I want to get back into my order with the phone number I used at checkout, so that I can see my delivery PIN and order status.
 
-> **Founder sign-off required.** This requirement uses only the phone number as proof. See Assumption 17 (Recovery residual risk).
+> **Founder sign-off required.** This requirement uses only the phone number as proof. Recovery is allowed only in CREATED, DELIVERED and DISPUTED. It is blocked in PAID and DISPATCHED so that a Seller, who sees the buyer phone and the order id, cannot recover the token while the delivery PIN is active. Accepted limitation: a buyer who loses the token in PAID or DISPATCHED must use the receipt link. See Assumption 17.
 
 #### Acceptance Criteria
 
-1. WHEN a caller without authentication posts `{ "buyerPhone": "..." }` to `POST /api/v1/orders/{id}/recover-token` and the normalised phone equals the Order's stored buyer phone, THE Kiosq_API SHALL return HTTP 200 with `{ "accessToken": "<plain token>" }`.
+1. WHEN a caller without authentication posts `{ "buyerPhone": "..." }` to `POST /api/v1/orders/{id}/recover-token`, the normalised phone equals the Order's stored buyer phone and the Order is in a Recovery_Allowed_State, THE Kiosq_API SHALL return HTTP 200 with `{ "accessToken": "<plain token>" }`.
 2. THE Kiosq_API SHALL normalise `buyerPhone` with the Normalised_Phone rule used at order creation.
 3. IF the body is missing, is not valid JSON, `buyerPhone` is missing, blank or not a string, or the value is not a valid Nigerian phone number, THEN THE Kiosq_API SHALL return HTTP 400 `VALIDATION_ERROR` and perform no Order lookup.
 4. THE Kiosq_API SHALL load the Order under a row lock before comparing phones.
-5. IF the Order does not exist, the `{id}` is malformed, the Order state is EXPIRED or CANCELLED, or the normalised phone does not equal the stored buyer phone, THEN THE Kiosq_API SHALL return HTTP 403 `FORBIDDEN` with one identical generic message and an identical body in all of these cases.
-6. THE Kiosq_API SHALL compare the normalised phone with the stored buyer phone in constant time.
-7. WHEN the phone matches, THE Kiosq_API SHALL generate a new Order_Access_Token with the existing token service (32 random bytes, base64url encoded), store only its SHA-256 hash replacing the old hash in the same transaction, and make the old token stop working immediately.
-8. WHEN the phone matches, THE Kiosq_API SHALL write exactly one audit entry with action `ORDER_TOKEN_RECOVERED`, actor BUYER and the order id, and the entry SHALL contain no token, no phone number and no delivery PIN.
+5. IF the Order does not exist, the `{id}` is malformed, the normalised phone does not equal the stored buyer phone, or the Order state is not a Recovery_Allowed_State (that is PAID, DISPATCHED, RELEASABLE, PAID_OUT, REFUNDED, EXPIRED or CANCELLED), THEN THE Kiosq_API SHALL return HTTP 403 `FORBIDDEN` with one identical generic message and an identical body in all of these cases, change no Order state, write no audit entry, rotate no token and return no token.
+6. THE Kiosq_API SHALL, for every Recovery_Request that passes validation, perform the same constant-time phone comparison whatever the Order state (and against a fixed dummy value when the Order does not exist or the `{id}` is malformed), and SHALL evaluate the Order state only after the comparison, so that neither the response nor its timing reveals whether the phone matched.
+7. WHEN the phone matches and the Order is in a Recovery_Allowed_State, THE Kiosq_API SHALL generate a new Order_Access_Token with the existing token service (32 random bytes, base64url encoded), store only its SHA-256 hash replacing the old hash in the same transaction, and make the old token stop working immediately.
+8. WHEN the phone matches and the Order is in a Recovery_Allowed_State, THE Kiosq_API SHALL write exactly one audit entry with action `ORDER_TOKEN_RECOVERED`, actor BUYER and the order id, and the entry SHALL contain no token, no phone number and no delivery PIN.
 9. THE Kiosq_API SHALL return the plain token only in that 200 response, and SHALL NOT include the delivery PIN in the response or in the audit entry.
 10. THE Kiosq_API SHALL serialise concurrent recoveries for one Order with the row lock, so that exactly the last committed token is valid.
-11. THE Kiosq_API SHALL allow recovery in the states CREATED, PAID, DISPATCHED, DELIVERED, RELEASABLE, DISPUTED, PAID_OUT and REFUNDED.
+11. THE Kiosq_API SHALL allow recovery only in the states CREATED, DELIVERED and DISPUTED.
 12. THE Kiosq_API SHALL change no Order state, ledger entry or delivery PIN when recovering a token.
 13. THE Kiosq_API SHALL apply the rate limits of Requirement 16.3 to this endpoint.
 14. THE Kiosq_API SHALL NOT write the plain token, the phone number or the delivery PIN to logs or error messages.
@@ -380,7 +398,7 @@ Frontend counterpart (informational, not a backend requirement): the app in `fro
 - An image upload endpoint (the client uploads to Cloudinary directly and supplies the resulting Cloudinary_Image_URL).
 - Password reset, refresh tokens and email verification.
 - Rate limiting of any path other than the four path groups in Requirement 16, and distributed rate limiting.
-- A one-time code for token recovery, and disabling recovery in PAID or DISPATCHED (future options, see Assumption 17).
+- A one-time code for token recovery, and an admin-assisted token reset (future options, see Assumption 17).
 - Product delete (hide with `active` false instead).
 - Notifications of any kind.
 - Exposing the seller's WhatsApp phone to buyers, and WhatsApp share logic (frontend only).
