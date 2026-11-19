@@ -64,7 +64,7 @@ Notes:
 
 #### Project location (decided)
 
-The Maven project stays in `backend/kiosq/`. The `pom.xml`, the `Dockerfile` (`backend/kiosq/Dockerfile`) and `src/` all live there. Render's Docker build context points at `backend/kiosq`. The steering file `structure.md` was updated accordingly (Maven project in `backend/kiosq`). Nothing is moved by this spec. The frontend folder is also `frontend/kisoq/` and is TypeScript, while `tech.md` says JavaScript; that is outside this spec.
+The Maven project stays in `backend/kiosq/`. The `pom.xml`, the `Dockerfile` (`backend/kiosq/Dockerfile`) and `src/` all live there. Render's Docker build context points at `backend/kiosq`. The steering file `structure.md` was updated accordingly (Maven project in `backend/kiosq`). Nothing is moved by this spec. The frontend folder is `frontend/kiosq/` and is TypeScript, while `tech.md` says JavaScript; that is outside this spec.
 
 ## Architecture
 
