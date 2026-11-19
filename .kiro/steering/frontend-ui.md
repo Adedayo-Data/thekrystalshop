@@ -40,6 +40,7 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 - Store name comes from `sellerStoreName`. Never show seller email, phone, bank or id to buyers.
 
 ## Money
+- The API sends every amount as an integer in kobo (fields end in `Kobo`). The UI must ALWAYS turn kobo into naira (₦) with the one shared helper `formatNaira(kobo)` in `src/lib/`. Never show a raw kobo number to a user, never format money inline with `/100`, `toFixed` or template strings, and never write a second formatter. Input goes the other way through `parseNairaToKobo`. Types keep the `Kobo` suffix so a raw value is easy to spot in review.
 - Display with `formatNaira(kobo)`: integer kobo to `N28,000` (kobo digits only when not zero). Naira input goes through `parseNairaToKobo(text)`, which strips commas and spaces, accepts at most 2 decimals, and uses string math. Reject anything else. Reject prices above the beta cap (N50,000, from config) with a clear message.
 - The asking price on the buyer page comes from the API (`priceKobo`). The checkout never sends a price.
 
@@ -67,7 +68,7 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 
 ## UI style
 - Follow DESIGN.md: paper `#FAFAFA`, ink `#0A0A0A`, 2px black borders, pill buttons at least 48px high, 12 to 16px card corners, no gradients, no blur shadows. The optional 2px hard offset line is allowed on primary actions. Plus Jakarta Sans.
-- Green (`#15803D`, wash `#DCFCE7`) for escrow and settlement chips. Always pair it with an icon and words.
-- WhatsApp green (`#25D366`, the Kiosq brand green) is used for WhatsApp share actions only (pill button with the WhatsApp icon and label). This is an explicit exception to DESIGN.md, which reserves green for escrow states. Text on it must be black or white with at least 4.5:1 contrast. Do not use WhatsApp green anywhere else.
+- Kiosq green is our positive and trust accent, used broadly: WhatsApp share buttons, success toasts, verified and escrow status badges, active tab and filter highlights, and confirmed steps. Brand green is `#25D366`. The darker `#15803D` (wash `#DCFCE7`) is for text and borders on light backgrounds where `#25D366` would not reach 4.5:1 contrast. This overrides DESIGN.md, which reserved green for escrow states only.
+- Green never carries meaning alone: pair it with an icon and words. Error and warning states stay red or amber, never green. Do not use green for destructive or neutral actions. Primary buttons stay black ink with white text. Text on `#25D366` is black or white, whichever passes 4.5:1.
 - Touch targets at least 44px. Every list and page has loading, empty and error states. Keep pages light: Cloudinary `f_auto,q_auto,w_<width>`, lazy-load below the fold, no autoplay.
 - Plain English. "Delivery person", never "rider".

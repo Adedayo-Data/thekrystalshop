@@ -33,7 +33,7 @@ inclusion: always
 - Full API and frontend security standards (JWT storage, X-Order-Token, Cloudinary URL rules, CSP) are in security.md. Follow them for any code that touches auth, tokens, uploads or user input.
 
 ## API conventions
-- Rate limiting: in-memory token buckets (single instance, resets on restart) on auth, recover-token, seller deliver and webhook paths. Over the limit returns 429 `RATE_LIMITED` with a `Retry-After` header.
+- Rate limiting: in-memory token buckets (single instance, resets on restart) on auth (60 per minute per IP), recover-token, seller deliver and webhook paths, plus a login throttle of 10 failed attempts per 15 minutes per email or phone. Over the limit returns 429 `RATE_LIMITED` with a `Retry-After` header.
 - REST JSON under /api/v1, plural nouns, ISO-8601 UTC timestamps.
 - Auth: sellers and admins send `Authorization: Bearer <JWT>`. Buyers send `X-Order-Token`. Public endpoints need neither.
 - Seller dashboard numbers (money held, ready for payout, orders awaiting PIN, deals completed) come from `GET /api/v1/seller/dashboard`, computed in SQL. The frontend never sums orders itself.

@@ -9,7 +9,7 @@ Wear the cybersecurity hat on every change that touches auth, tokens, uploads, u
 | Caller | Credential | Paths |
 |---|---|---|
 | Buyer | `X-Order-Token` header (per order) | `/api/v1/orders/**` |
-| Anyone | none | `GET /api/v1/products/{id}`, `POST /api/v1/orders`, `POST /api/v1/orders/{id}/recover-token` (phone check, rate limited), `/api/v1/auth/**`, `/api/v1/webhooks/flutterwave` (signature), `/actuator/health` |
+| Anyone | none | `GET /api/v1/products/{id}`, `POST /api/v1/orders`, `POST /api/v1/orders/{id}/recover-token` (phone check, rate limited, blocked while PAID or DISPATCHED), `/api/v1/auth/**`, `/api/v1/webhooks/flutterwave` (signature), `/actuator/health` |
 | Seller | `Authorization: Bearer <JWT>`, role SELLER | `/api/v1/seller/**` |
 | Admin | `Authorization: Bearer <JWT>`, role ADMIN | `/api/v1/admin/**` |
 Everything else is denied. A seller token never works on admin paths and the reverse. The seller id always comes from the JWT `sub`, never from the body, path or query.
@@ -30,7 +30,7 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - Order pages send `Referrer-Policy: no-referrer`.
 - Delete it when the order reaches a final state (PAID_OUT, REFUNDED, EXPIRED, CANCELLED) and the buyer has no open action.
 - If the token is missing or rejected (cleared storage, another phone), the order page shows "Get back into your order": the buyer types the phone number used at checkout and the app calls `POST /api/v1/orders/{id}/recover-token`. The server compares the normalised phone, rotates the token (the old one stops working) and returns the new one once. Store it like any token. A buyer who sees their old token rejected may have been replaced by someone else, so the page says so and lets them recover again.
-- Residual risk (accepted for the beta, needs founder sign-off): the seller sees the buyer's phone and the order id, so a dishonest seller could call recover-token, read the PIN and mark the order delivered without delivering. Mitigations: per-order and per-IP rate limits, an audit entry on every recovery, and a visible lock-out of the real buyer. Safer options if we want them: no recovery while PAID or DISPATCHED, or a one-time code sent to the phone.
+- Recovery is blocked (403, same body as a wrong phone) while the order is PAID or DISPATCHED, and also in RELEASABLE, PAID_OUT, REFUNDED, EXPIRED and CANCELLED. It works only in CREATED, DELIVERED and DISPUTED. This closes the hole where a seller (who sees the buyer's phone and the order id) recovers the token to read an active delivery PIN. The price: a buyer who loses their token while PAID or DISPATCHED cannot get the PIN back by phone. The receipt link is their only backup in those states, so the checkout sheet and the order page must push "Save your receipt link" hard. Later options: a one-time code to the phone, or an admin-assisted reset.
 - Order and token pages must not be indexable: `<meta name="robots" content="noindex">`.
 
 ## Cloudinary and image URLs
@@ -58,7 +58,8 @@ Everything else is denied. A seller token never works on admin paths and the rev
 
 ## Rate limiting (backend)
 - In-memory token buckets, one backend instance, reset on restart. Limits are configuration (`kiosq.ratelimit.*`), not code.
-- Covered paths: `/api/v1/auth/**` (per IP), `/api/v1/orders/*/recover-token` (per IP and per order), `/api/v1/seller/orders/*/deliver` (per IP), `/api/v1/webhooks/flutterwave` (per IP, generous, so real Flutterwave retries are never dropped).
+- Covered paths: `/api/v1/auth/**` (per IP, 60 per minute, because many merchants share one MTN, Airtel or Glo carrier IP), `/api/v1/orders/*/recover-token` (per IP and per order), `/api/v1/seller/orders/*/deliver` (per IP), `/api/v1/webhooks/flutterwave` (per IP, generous, so real Flutterwave retries are never dropped).
+- Login also has per-identifier throttling: 10 failed attempts per 15 minutes per email or phone, whatever the IP. A successful login clears the count. Known trade-off: someone who knows a merchant's email can lock that merchant out of login for up to 15 minutes. The limit is per account, not a security boundary against a determined attacker.
 - Over the limit: HTTP 429, code `RATE_LIMITED`, `Retry-After` header. The frontend shows "Too many tries, wait a minute" and never retries in a loop.
 - The client IP must come from the platform's forwarded header, taken only from the trusted proxy hop. A client-supplied `X-Forwarded-For` must not let an attacker pick their own bucket.
 - Memory is bounded: buckets expire when idle.
@@ -70,5 +71,5 @@ Everything else is denied. A seller token never works on admin paths and the rev
 ## Known gaps in the MVP (do not assume they are covered)
 - Rate limiting is per instance and in memory only. It does not cover order creation or product endpoints.
 - No password reset, refresh tokens, email verification or JWT revocation.
-- Order token recovery by phone is weaker than a one-time code (see the residual risk above).
+- Order token recovery by phone is weaker than a one-time code. It is blocked while PAID or DISPATCHED, so a buyer who loses the token in those states can only use the receipt link.
 - Phone numbers are compared as written, so `0803...` and `+234803...` are different values.

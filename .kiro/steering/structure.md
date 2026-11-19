@@ -50,8 +50,8 @@ src/
 - Screen-by-screen rules, Coming Soon handling and the upload/canvas flow are in frontend-ui.md.
 
 ## UI style
-- Follow the Ink & Paper design system in stitch_kiosq_whatsapp_commerce_platform/ink_paper_commerce/DESIGN.md: black ink on paper, 2px black borders, pill buttons, no gradients, Plus Jakarta Sans.
-- Green is for escrow and settlement states (for example "Held in Escrow", "Released"), plus WhatsApp green (#25D366) on WhatsApp share buttons only. It is not a general button colour.
-- Format money as N with thousands separators, converted from kobo.
+- Follow the Ink & Paper design system in stitch_kiosq_whatsapp_commerce_platform/ink_paper_commerce/DESIGN.md: black ink on paper, 2px black borders, pill buttons, no gradients, Plus Jakarta Sans. Exception: the green accent rule below overrides DESIGN.md.
+- Kiosq green (#25D366, with #15803D for text on light backgrounds) is the positive and trust accent: WhatsApp share buttons, success toasts, verified and escrow status badges, active highlights. Primary buttons stay black ink. Green always comes with an icon and words, and errors are never green.
+- Money from the API is kobo. Always show it as naira with the shared `formatNaira(kobo)` helper (N with thousands separators). Never show raw kobo.
 - Use plain English. Say "delivery person", not "rider".
 - Show loading, empty and error states on every list and page.

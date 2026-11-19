@@ -56,7 +56,7 @@ These screens come from the Stitch designs. We keep them so the product feels co
 ## Out of the MVP
 Supplier/reseller split payments, transactions page and credit-ledger features, delivery-person link page, public seller profile page, wallet, international payments, mobile app, password reset, notifications.
 
-A buyer who loses the order link can get back in two ways: a shareable receipt link they saved, or a phone-number recovery on the order page (rate limited).
+A buyer who loses the order link can get back in two ways: a shareable receipt link they saved, or a phone-number recovery on the order page (rate limited, and not available while the order is PAID or DISPATCHED, so the receipt link is the buyer's real backup).
 
 ## Principles
 - Simple wording. Say "delivery person", never "rider".
