@@ -29,3 +29,10 @@ Any transition not listed above must be rejected. Every transition writes a ledg
 - Never release or refund money automatically without the state rules above.
 - Never trust an amount, price or order status sent by the client.
 - Never show the floor price or the PIN to the wrong party.
+
+## What each screen may show
+- Buyer order page: the delivery PIN in PAID and DISPATCHED only, with the right order token. Show the milestones Paid, Dispatched, Delivered, Released. Show the inspection deadline once DELIVERED.
+- Seller order screens: buyer name, phone and address once the order is paid. Never the PIN, the access token or the payment reference. The seller asks the buyer (or delivery person) for the PIN and types it in.
+- Payout wording: payouts are manual. Never promise instant or timed payouts. Say "Waiting for payout" for RELEASABLE.
+- Never show a bank account number for the buyer to pay into. Payment happens on Flutterwave's page.
+- No waybill, tracking number or delivery fee exists in the data model. Do not show them.
