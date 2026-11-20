@@ -54,7 +54,7 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 
 ## Canvas stickers and collages (client side only)
 - Sticker: draw the label on the product photo on a canvas (position bottom corner, high contrast, readable at WhatsApp preview size). The label is the constant `STICKER_LABEL = "Pay Safe with Kiosq"`, defined once. Do not use "Verified Stock".
-- Collage: a 2x2 grid of 4 products (random, or chosen by the seller), exported as a JPEG or WebP under 1 MB. Built from the in-memory photos or from Cloudinary URLs loaded with `crossOrigin="anonymous"`.
+- Collage: 1 to 4 products chosen by the seller, never repeating a photo to fill a slot. 1 product uses the single-product share. 2 products: a 2-panel split. 3 products: 1 large tile and 2 small tiles. 4 products: a 2x2 grid. More than 4 selected: ask the seller to trim to 4, or offer a random pick of 4. Exported as a JPEG or WebP under 1 MB. Built from the in-memory photos or from Cloudinary URLs loaded with `crossOrigin="anonymous"`.
 - Never draw the floor price, a PIN, or any token on stickers or collages. The asking price and the product link are fine.
 - Share through the Web Share API with the file when supported (`navigator.canShare({files})`). If not, download the image and open `https://wa.me/?text=<encoded caption and link>`. Single product: image plus that product's caption. Bulk: collage first, with the general caption on that first image only.
 - Captions are built from a template using the product name, asking price and link. They are not AI generated in the MVP. The product link is `<frontend origin>/p/<productId>`.

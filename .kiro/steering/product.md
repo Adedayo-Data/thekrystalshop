@@ -15,7 +15,7 @@ Mission: make the tools big platforms use available to small sellers so they mak
 
 ## The MVP loop (the only thing we are shipping first)
 1. Merchant signs up in under 60 seconds. No bank details at signup.
-2. Merchant adds 1 to 20 products. Photos upload straight from the phone to Cloudinary. The app draws a "Pay Safe with Kiosq" sticker and a 2x2 collage on a canvas, in the browser.
+2. Merchant adds 1 to 20 products. Photos upload straight from the phone to Cloudinary. The app draws a "Pay Safe with Kiosq" sticker and a collage of 2 to 4 products on a canvas, in the browser.
 3. Merchant shares the product link or collage to WhatsApp.
 4. Buyer opens the link, enters name, phone and delivery address, and pays through Flutterwave. No buyer account. The order is guarded by the X-Order-Token.
 5. Money is held in escrow. The buyer sees a 4-digit delivery PIN.
@@ -28,7 +28,7 @@ Merchant bank details are added later in the profile screen, before the first pa
 1. Escrow (money held until delivery is confirmed)
 2. Share to WhatsApp. Two ways:
    - Single product: share the product image with a caption specific to that product.
-   - Bulk share: the app builds a collage of 4 products plus the general caption. The collage is the first image in the WhatsApp status queue, because the WhatsApp share API only lets us attach a caption to the first image. The text box applies only to that first image.
+   - Bulk share: the app builds a collage of 2 to 4 selected products (layout fits the count, no repeated photos; 1 product falls back to single share) plus the general caption. The collage is the first image in the WhatsApp status queue, because the WhatsApp share API only lets us attach a caption to the first image. The text box applies only to that first image.
 3. AI haggling within a seller-set floor price (NOT in the beta MVP, shown as "Coming Soon" in the UI)
 4. Storefront (not in the MVP loop)
 
