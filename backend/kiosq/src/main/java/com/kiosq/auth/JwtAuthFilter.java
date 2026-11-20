@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,8 +32,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final SecretKey key;
     private final PrincipalResolver resolver;
+    private final Clock clock;
 
     public JwtAuthFilter(String jwtSecret, PrincipalResolver resolver) {
+        this(jwtSecret, resolver, Clock.systemUTC());
+    }
+
+    /** Expiry is checked against the same Clock JwtIssuer uses to stamp iat and exp. */
+    public JwtAuthFilter(String jwtSecret, PrincipalResolver resolver, Clock clock) {
         if (jwtSecret == null || jwtSecret.isBlank()) {
             throw new IllegalStateException("JWT_SECRET is missing or empty");
         }
@@ -41,6 +49,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         this.key = Keys.hmacShaKeyFor(bytes);
         this.resolver = resolver;
+        this.clock = clock;
     }
 
     @Override
@@ -55,7 +64,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private void authenticate(String token) {
         try {
-            Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+            Claims claims = Jwts.parser().verifyWith(key)
+                    .clock((io.jsonwebtoken.Clock) () -> Date.from(clock.instant())).build().parseSignedClaims(token).getPayload();
             String role = claims.get("role", String.class);
             UUID subject = UUID.fromString(claims.getSubject());
             Optional<Object> principal = resolver.resolve(role, subject);
