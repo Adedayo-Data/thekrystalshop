@@ -67,7 +67,7 @@ Rules that follow from this picture:
 | `/app/orders` | `SellerOrdersPage` | seller | `GET /seller/orders` |
 | `/app/orders/:id` | `SellerOrderPage` | seller | `GET /seller/orders/{id}`, `POST .../dispatch`, `POST .../deliver` |
 | `/app/profile` | `ProfilePage` | seller | `GET /seller/profile`, `PUT /seller/profile` |
-| `/p/:productId` | `ProductPage` | none, plus seller JWT if present | `GET /products/{id}`, `GET /seller/products` (owner check), `POST /orders`, `POST /orders/{id}/pay` |
+| `/p/:productId` | `ProductPage` | none, plus seller JWT if present | `GET /products/{id}`, `GET /seller/products` (owner check), `POST /orders`, `GET /orders/{id}`, `POST /orders/{id}/pay` |
 | `/p/:productId/offer` | `OfferComingSoonPage` | none | none |
 | `/orders/:orderId` | `OrderPage` | order token | `GET /orders/{id}`, `POST .../confirm-delivery`, `GET .../return-rules`, `POST .../disputes`, `POST .../recover-token` |
 | `/admin/login` | `AdminLoginPage` | none | `POST /auth/admin/login` |
@@ -82,6 +82,12 @@ There is no single-product seller endpoint, so `EditProductPage` and the owner c
 ```
 frontend/kiosq/
   .env.example            # adds nothing new; VITE_API_BASE_URL already listed
+  index.html              # favicon and apple-touch-icon links
+  public/
+    favicon.png           # original upload (awning mark)
+    favicon-32.png        # 32x32, generated from favicon.png
+    apple-touch-icon.png  # 180x180, generated
+    icon-192.png          # 192x192, generated
   .vercelignore           # stitch_kiosq_whatsapp_commerce_platform
   vercel.json             # headers and SPA rewrite
   vitest.config.ts        # or a `test` block in vite.config.ts
@@ -91,7 +97,7 @@ frontend/kiosq/
     index.css             # @import "tailwindcss"; @theme; @font-face
     assets/
       fonts/              # PlusJakartaSans-{400,600,700,800}-latin.woff2
-      logo/               # kiosq-logo.svg (or .png), copied from the Stitch logo folders
+      logo/               # kiosq-logo.png (full lockup, supplied by the founder, D-010)
     api/
       client.ts           # request(), ApiError, auth modes
       auth.ts  seller.ts  products.ts  orders.ts  admin.ts   # thin typed wrappers over request()
@@ -111,7 +117,11 @@ frontend/kiosq/
     pages/                # one file per route, see Screen designs
 ```
 
-**Logo assets.** The Stitch folders `kiosq_brand_logo_1` and `kiosq_brand_logo_2` hold only `code.html` and `screen.png`, so there is no ready-made logo file. In the task list, one task redraws the chosen logo as an inline SVG component `components/Logo.tsx` (wordmark in Plus Jakarta Sans 800 plus a simple mark). The same SVG is exported to `src/assets/logo/kiosq-logo.svg` for use as the favicon source. Nothing is imported from the Stitch folder and `screen.png` is never copied.
+**Logo assets (D-010).** The founder supplied two PNG files. Nothing is taken from the Stitch folders and nothing is redrawn as SVG.
+- In-app logo: the full lockup (shop awning with a chat-bubble body, green dot, "Kiosq" wordmark and a "CHAT • COMMERCE" pill) at `src/assets/logo/kiosq-logo.png`. `components/Logo.tsx` renders it as `<img alt="Kiosq">` with explicit `width` and `height` to avoid layout shift, and a `size` prop: `"lg"` is 64px tall and `"md"` is 40px tall. It is never stretched or recoloured and sits on a white or paper surface with clear space around it. If the PNG has no transparent background, it is shown only on white or paper surfaces where its background blends in.
+- Minimum sizes: landing, signup, login and admin login use `lg` (at least 64px tall), centred near the top. The seller app header and the buyer product and order pages use `md` (at least 40px tall).
+- Favicon: the awning mark without the wordmark, from `public/favicon.png` (the original upload). A task generates `favicon-32.png` (32x32), `apple-touch-icon.png` (180x180) and `icon-192.png` (192x192) in `public/`. `index.html` references them with `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">` and `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, and the Vite starter `favicon.svg` and `icons.svg` references are removed.
+- Weight: all PNGs get lossless optimisation, and the in-app logo stays under about 40 KB for weak data connections.
 
 ### Dependencies to add
 
@@ -358,8 +368,8 @@ export function shareCollage(products: SellerProduct[]): Promise<ShareOutcome>
 | `Sheet` | Bottom sheet (`role="dialog"`, `aria-modal`, 2px ink top border, focus moved in on open, Escape and a close button). Used for checkout, Share, report an issue and admin confirmations. |
 | `ConfirmDialog` | Built on `Sheet`: title, text, confirm and cancel buttons. Used for admin money actions. |
 | `Toast` | A small success or error message pinned above the bottom edge. Success uses green with a check icon and words. |
-| `Logo` | Inline SVG wordmark (see Logo assets). |
-| `AppHeader`, `SellerTabs` | Seller shell: header with logo and store name, bottom tab bar (Home, Products, Orders, Profile) with 48px targets and a green active highlight. |
+| `Logo` | `<img src={kiosqLogo} alt="Kiosq">` with explicit width and height and a `size` prop (`"lg"` 64px, `"md"` 40px). See Logo assets. |
+| `AppHeader`, `SellerTabs` | Seller shell: header with the `md` logo and store name, bottom tab bar (Home, Products, Orders, Profile) with 48px targets and a green active highlight. |
 | `ProductImage` | `<img>` that builds its `src` and `srcSet` with `deliveryUrl`, sets `loading="lazy"` (except the first image on a page), `width`, `height` and a fixed aspect box to avoid layout shift. |
 | `PhotoPicker`, `ProductRow`, `ShareSheet`, `CheckoutSheet`, `ReceiptLinkCard`, `PinCard`, `Milestones`, `ReportIssueSheet`, `RecoverAccess`, `DevConfigError` | Feature pieces used by the pages below. |
 
@@ -371,9 +381,10 @@ Every page shows `LoadingState` while loading, `ErrorState` on failure and `Empt
 
 ### Landing (`/`)
 
-Static. Headline and purpose, three plain steps (pay into escrow, seller sends, you confirm and money is released), the allowed trust lines ("Your money is held in escrow until you confirm delivery", "Pay safe with Kiosq"), and buttons to `/signup` and `/login`. No numbers, testimonials or seller counts. A "Haggle with a price chat" teaser and a "Share your whole catalog" teaser are wrapped in `ComingSoon`.
+The `lg` logo is centred near the top. Static. Headline and purpose, three plain steps (pay into escrow, seller sends, you confirm and money is released), the allowed trust lines ("Your money is held in escrow until you confirm delivery", "Pay safe with Kiosq"), and buttons to `/signup` and `/login`. No numbers, testimonials or seller counts. A "Haggle with a price chat" teaser and a "Share your whole catalog" teaser are wrapped in `ComingSoon`.
 
 ### Signup and login (`/signup`, `/login`)
+- Both screens show the `lg` logo (at least 64px tall), centred near the top.
 
 - Signup fields: full name, store name, email, WhatsApp phone, password (at least 8 characters). The body is `{ fullName, storeName, email, whatsappPhone, password }`. No bank details. On 201 it stores `token` through `tokenStore.setSeller` and navigates to `/app`. 400 `VALIDATION_ERROR` and 409 `CONFLICT` messages show next to the form.
 - Login fields: `identifier` (email or phone) and password, sent as `{ identifier, password }`. A 401 shows "Wrong details, try again". A 429 shows "Too many tries, wait a minute".
@@ -419,15 +430,18 @@ Opens from add, products, dashboard and the owner view. Single mode shows the st
 - "Make an offer" is a `ComingSoon` button. `/p/:productId/offer` shows a disabled "Price chat" screen with a disabled input and send button, and any figures labelled "Sample".
 - "Buy" opens `CheckoutSheet`.
 
+The buyer product page shows the `md` logo (at least 40px tall) in its header.
 ### Checkout sheet
-
-1. Fields: name, Nigerian phone, delivery address. No email. The sheet shows `MoneyLines` using `priceKobo` and a buyer fee of 0 from `PublicProductView`. If the public view does not carry a fee, the sheet shows the item price, "Kiosq fee: ₦0" and the total equal to the price (the beta default), and the real figures appear on the order page from the server. A task checks the backend `PublicProductView` and adds a `buyerFeeKobo` display only if one exists today; otherwise the line stays at the configured beta value and the order page is the source of truth.
-2. Submit calls `POST /orders` with `{ productId, buyerName, buyerPhone, deliveryAddress }`. On success it calls `tokenStore.setOrder(orderId, accessToken)` first, before any other request (Requirement 13.5).
-3. It then shows `ReceiptLinkCard` ("Save your receipt link", Copy, Share to myself, warning to share it only with yourself) with a primary "Continue to payment" button. The link is built with `buildReceiptLink`. The buyer must tap Continue, so the card is seen before the browser leaves.
-4. Continue calls `POST /orders/{id}/pay` and sets `window.location.assign(checkoutLink)`. On `PAYMENT_INITIATION_UNAVAILABLE` it shows a retry button that repeats only the pay call and keeps the order.
-5. `ORDER_LIMIT_EXCEEDED` shows the cap message with `formatNaira(BETA_CAP_KOBO)`. No payment provider key is in the browser.
+The sheet has two steps, details and review (D-009). The frontend holds no fee constant and assumes no fee before the order exists.
+1. Details step fields: name, Nigerian phone, delivery address. No email. It shows the item price only, from `PublicProductView.priceKobo` through `formatNaira`, with the note "You'll see the Kiosq fee and total before you pay". `PublicProductView` is not changed and carries no fee.
+2. Submit calls `POST /orders` with `{ productId, buyerName, buyerPhone, deliveryAddress }`. On success it calls `tokenStore.setOrder(orderId, accessToken)` first, before any other request (Requirement 13.5). It then calls `GET /orders/{id}` with the `X-Order-Token`.
+3. Review step: `MoneyLines` rendered from the `OrderView` fields `itemPriceKobo`, `buyerFeeKobo` and `totalKobo` (always three rows, "Kiosq fee: ₦0" when the fee is 0), together with `ReceiptLinkCard` ("Save your receipt link", Copy, Share to myself, warning to share it only with yourself) and a primary "Continue to payment" button. The link is built with `buildReceiptLink`. The fee and total are therefore shown before payment (Requirement 13.2), and the buyer must tap Continue, so the card is seen before the browser leaves.
+4. If the `GET /orders/{id}` call fails, the sheet shows an `ErrorState` with a retry that repeats only the GET and keeps the order. It never shows a made-up fee, and "Continue to payment" stays hidden until the GET succeeds.
+5. Continue calls `POST /orders/{id}/pay` and sets `window.location.assign(checkoutLink)`. On `PAYMENT_INITIATION_UNAVAILABLE` it shows a retry button that repeats only the pay call and keeps the order.
+6. `ORDER_LIMIT_EXCEEDED` shows the cap message with `formatNaira(BETA_CAP_KOBO)`. No payment provider key is in the browser.
 
 ### Order page (`/orders/:orderId`)
+- The page header shows the `md` logo (at least 40px tall).
 
 - Start-up follows the sequence in Components and Interfaces. If there is no stored token after extraction, the page goes straight to `RecoverAccess`.
 - While loading it shows "Checking your payment". The `GET /orders/{id}` call also makes the server confirm payment, so a buyer returning from Flutterwave sees the new state. If the state is still `CREATED` after return, the page says "We have not confirmed your payment yet" with a "Check again" button (one manual reload, no automatic loop). A 503 shows `ErrorState` with retry (Requirement 15.2).
@@ -459,7 +473,7 @@ Loads `GET /seller/profile`. Fields: full name, store name, WhatsApp phone and o
 
 ### Admin (`/admin/login`, `/admin`)
 
-- Login sends `{ email, password }` to `POST /auth/admin/login` and stores `token` with `setAdmin` (sessionStorage).
+- The login screen shows the `lg` logo (at least 64px tall), centred near the top. Login sends `{ email, password }` to `POST /auth/admin/login` and stores `token` with `setAdmin` (sessionStorage).
 - The page loads `GET /admin/payouts` and `GET /admin/disputes`. A payout row shows order id (short), `formatNaira(payoutKobo)`, `formatNaira(sellerFeeKobo)` and bank details (or "No bank details yet"). "Mark paid" opens `ConfirmDialog` with a transfer reference field and sends `{ transferReference }` only. The button is disabled while the request runs. `TRANSFER_REFERENCE_CONFLICT` shows "That reference is already used."
 - A dispute row shows reason, note, photo thumbnails (through `deliveryUrl`) and status. "Refund buyer" requires a refund transfer reference, "Release to seller" sends no reference. Both confirm first. `DISPUTE_ALREADY_RESOLVED` shows a message and reloads the lists. The body is `{ decision, refundTransferReference? }`.
 - PIN unlock (Requirement 20.9): no admin endpoint lists orders with `pinLocked`, so the page has an "Unlock a PIN" card with an order id field and a confirm dialog that calls `POST /admin/orders/{id}/unlock-pin`. The seller sees the order is locked and tells support the order id. This is a known gap for the beta and a later admin list endpoint would replace it.
@@ -695,7 +709,7 @@ The task list follows the requirements' order. P1 first, P2 last.
 
 **Risks to watch**
 
-- `PublicProductView` has no buyer fee field, so the checkout sheet shows the beta fee line from configuration until the order is created. The first task in the buyer path confirms this against the backend before building the sheet.
+- Resolved (D-009): `PublicProductView` has no buyer fee field, so the checkout sheet shows only the item price on the details step and renders the real fee and total from `GET /orders/{id}` on the review step, before payment. No backend change and no frontend fee constant.
 - No admin endpoint lists PIN-locked orders. The order id field is the beta workaround.
 - The beta cap is a constant in `lib/config.ts` and the backend value is configurable, so the two can drift. The server stays the authority and its `ORDER_LIMIT_EXCEEDED` message is shown whenever it disagrees.
 - The Vercel CSP carries the Render origin as text. A wrong origin blocks every API call, so the preview check in step 6 is required.
