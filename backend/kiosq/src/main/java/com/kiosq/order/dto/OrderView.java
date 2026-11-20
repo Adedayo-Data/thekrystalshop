@@ -27,7 +27,20 @@ public record OrderView(
         Instant dispatchedAt,
         Instant deliveredAt,
         Instant inspectionDeadline,
-        String deliveryPin) {
+        String deliveryPin,
+        String productName,
+        String productImageUrl,
+        String sellerStoreName) {
+
+    /** The shape before product and store details were added. */
+    public OrderView(UUID orderId, OrderState state, UUID productId, long itemPriceKobo, long buyerFeeKobo,
+                     long totalKobo, String buyerName, String deliveryAddress, DeliveryMethod deliveryMethod,
+                     Instant createdAt, Instant expiresAt, Instant paidAt, Instant dispatchedAt,
+                     Instant deliveredAt, Instant inspectionDeadline, String deliveryPin) {
+        this(orderId, state, productId, itemPriceKobo, buyerFeeKobo, totalKobo, buyerName, deliveryAddress,
+                deliveryMethod, createdAt, expiresAt, paidAt, dispatchedAt, deliveredAt, inspectionDeadline,
+                deliveryPin, null, null, null);
+    }
 
     /** Hides the PIN from logs and string output. */
     @Override

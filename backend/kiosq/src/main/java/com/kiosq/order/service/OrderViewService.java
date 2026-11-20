@@ -9,7 +9,10 @@ import com.kiosq.order.repository.OrderRepository;
 import com.kiosq.payment.service.ConfirmOutcome;
 import com.kiosq.payment.service.PaymentConfirmationService;
 import com.kiosq.security.crypto.PinService;
+import com.kiosq.order.dto.ProductStoreInfo;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,12 +27,22 @@ public class OrderViewService {
     private final PaymentConfirmationService confirmationService;
     private final PinService pinService;
 
+    private final ProductStoreLookup productStoreLookup;
+
+    @Autowired
     public OrderViewService(OrderRepository orderRepository, TokenService tokenService,
-                            PaymentConfirmationService confirmationService, PinService pinService) {
+                            PaymentConfirmationService confirmationService, PinService pinService,
+                            ProductStoreLookup productStoreLookup) {
         this.orderRepository = orderRepository;
         this.tokenService = tokenService;
         this.confirmationService = confirmationService;
         this.pinService = pinService;
+        this.productStoreLookup = productStoreLookup;
+    }
+
+    public OrderViewService(OrderRepository orderRepository, TokenService tokenService,
+                            PaymentConfirmationService confirmationService, PinService pinService) {
+        this(orderRepository, tokenService, confirmationService, pinService, id -> Optional.empty());
     }
 
     public OrderView view(UUID orderId, String token) {
@@ -59,9 +72,13 @@ public class OrderViewService {
         String pin = (state == OrderState.PAID || state == OrderState.DISPATCHED) && order.hasPin()
                 ? pinService.revealToBuyer(order)
                 : null;
+        ProductStoreInfo info = productStoreLookup.find(order.getProductId()).orElse(null);
         return new OrderView(order.getId(), state, order.getProductId(), order.getItemPriceKobo(),
                 order.getBuyerFeeKobo(), order.getTotalKobo(), order.getBuyerName(), order.getDeliveryAddress(),
                 order.getDeliveryMethod(), order.getCreatedAt(), order.getExpiresAt(), order.getPaidAt(),
-                order.getDispatchedAt(), order.getDeliveredAt(), order.getInspectionDeadline(), pin);
+                order.getDispatchedAt(), order.getDeliveredAt(), order.getInspectionDeadline(), pin,
+                info == null ? null : info.productName(),
+                info == null ? null : info.productImageUrl(),
+                info == null ? null : info.sellerStoreName());
     }
 }
