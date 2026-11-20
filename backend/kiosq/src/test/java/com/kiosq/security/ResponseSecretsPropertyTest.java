@@ -220,11 +220,21 @@ class ResponseSecretsPropertyTest {
         assertThat(n).doesNotContain("deliverypin", "accesstoken", "paymentreference");
 
         SellerOrderSummary s = new SellerOrderSummary(d.orderId(), d.productId(), d.productName(), d.state(),
-                d.totalKobo(), d.buyerName(), d.createdAt(), d.paidAt(), d.dispatchedAt(), d.deliveredAt());
+                d.totalKobo(), d.buyerName(), d.createdAt(), d.paidAt(), d.dispatchedAt(), d.deliveredAt(), null);
         Set<String> sn = names(s);
         assertNoAlwaysForbidden(sn, "SellerOrderSummary");
         assertThat(sn).noneMatch(ResponseSecretsPropertyTest::isPinName);
         assertThat(sn).doesNotContain("buyerphone", "deliveryaddress");
+        // D-004: the image key is absent when null and present when the order has an image
+        assertThat(sn).doesNotContain("productimageurl");
+        SellerOrderSummary withImage = new SellerOrderSummary(d.orderId(), d.productId(), d.productName(),
+                d.state(), d.totalKobo(), d.buyerName(), d.createdAt(), d.paidAt(), d.dispatchedAt(),
+                d.deliveredAt(), "https://res.cloudinary.com/kiosq-test/image/upload/a.jpg");
+        Set<String> wn = names(withImage);
+        assertThat(wn).contains("productimageurl");
+        assertNoAlwaysForbidden(wn, "SellerOrderSummary with image");
+        assertThat(wn).noneMatch(ResponseSecretsPropertyTest::isPinName);
+        assertThat(wn).doesNotContain("buyerphone", "deliveryaddress", "accesstoken", "paymentreference");
     }
 
     @Property(tries = 50)

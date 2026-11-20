@@ -65,7 +65,7 @@ class SerialisationConventionsPropertyTest {
                                               @ForAll boolean withImage) throws Exception {
         UUID id = UUID.randomUUID();
         SellerOrderSummary summary = new SellerOrderSummary(id, UUID.randomUUID(), "Bag", OrderState.PAID, total,
-                "Ada", created, paid, dispatched, delivered);
+                "Ada", created, paid, dispatched, delivered, null);
         SellerOrderDetail detail = new SellerOrderDetail(id, UUID.randomUUID(), "Bag", OrderState.PAID, total,
                 "Ada", created, paid, dispatched, delivered, "08031234567", "1 Road", DeliveryMethod.SELLER,
                 deadline, withImage ? "https://res.cloudinary.com/x/image/upload/a.jpg" : null, payout, false);

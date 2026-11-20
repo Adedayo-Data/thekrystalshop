@@ -26,7 +26,8 @@ public class SellerOrderQueryRepository {
 
     private static final String LIST_SQL = """
             SELECT o.id, o.product_id, p.name, o.state, o.total_kobo, o.buyer_name,
-                   o.created_at, o.paid_at, o.dispatched_at, o.delivered_at
+                   o.created_at, o.paid_at, o.dispatched_at, o.delivered_at,
+                   p.image_url
             FROM orders o JOIN products p ON p.id = o.product_id
             WHERE o.seller_id = ?
               AND o.state IN (%s)
@@ -61,7 +62,8 @@ public class SellerOrderQueryRepository {
                 instant(rs, "created_at"),
                 instant(rs, "paid_at"),
                 instant(rs, "dispatched_at"),
-                instant(rs, "delivered_at")), sellerId, limit);
+                instant(rs, "delivered_at"),
+                rs.getString("image_url")), sellerId, limit);
     }
 
     public Optional<SellerOrderDetail> findVisibleOne(UUID sellerId, UUID orderId) {

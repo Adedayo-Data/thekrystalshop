@@ -112,6 +112,7 @@ class SellerOrderQueryPropertyTest {
             assertThat(a.totalKobo()).isEqualTo(s.price());
             assertThat(a.productId()).isEqualTo(myProduct);
             assertThat(a.productName()).isEqualTo("mine");
+            assertThat(a.productImageUrl()).isEqualTo("https://res.cloudinary.com/kiosq-test/image/upload/mine.jpg");
             assertThat(a.createdAt()).isEqualTo(expected.get(i).createdAt());
         }
 
