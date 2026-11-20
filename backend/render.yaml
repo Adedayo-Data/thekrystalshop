@@ -41,7 +41,21 @@ services:
       - key: FRONTEND_ORIGIN
         sync: false
 
+      # Cloudinary cloud name (public config). The backend only accepts image URLs from this cloud.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+
+      # First admin account, created on startup when no admin exists. Render asks for these on first deploy.
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+
       # Settings with safe defaults
+      - key: JWT_SELLER_TTL
+        value: PT24H
+      - key: JWT_ADMIN_TTL
+        value: PT8H
       - key: FLW_BASE_URL
         value: https://api.flutterwave.com
       - key: ORDER_EMAIL_DOMAIN
