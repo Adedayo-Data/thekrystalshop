@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * Base class for integration tests against a real PostgreSQL (Testcontainers).
@@ -36,25 +36,27 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 @SpringBootTest
 @Import(AbstractPostgresIT.TestSupportConfig.class)
+// Very high limits so ordinary ITs never hit them. Kept under the capacity * period overflow
+// cap in RateLimitProperties. A subclass can lower them with its own @TestPropertySource.
+@TestPropertySource(properties = {
+        "kiosq.ratelimit.auth.capacity=1000000",
+        "kiosq.ratelimit.recover-ip.capacity=1000000",
+        "kiosq.ratelimit.recover-order.capacity=1000000",
+        "kiosq.ratelimit.deliver.capacity=1000000",
+        "kiosq.ratelimit.webhook.capacity=1000000",
+        "kiosq.ratelimit.login-failures.max=100000"
+})
 public abstract class AbstractPostgresIT {
 
     /** 32 bytes of 0x01..0x20, base64 encoded. Test use only. */
     public static final String TEST_PIN_ENCRYPTION_KEY = Base64.getEncoder().encodeToString(testKeyBytes());
 
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("kiosq_test")
-            .withUsername("kiosq")
-            .withPassword("kiosq");
-
-    static {
-        POSTGRES.start();
-    }
-
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.url", SharedPostgres::jdbcUrl);
+        registry.add("spring.datasource.username", SharedPostgres::username);
+        registry.add("spring.datasource.password", SharedPostgres::password);
+        registry.add("kiosq.cloudinary.cloud-name", () -> "kiosq-test");
         registry.add("kiosq.security.pin-encryption-key", () -> TEST_PIN_ENCRYPTION_KEY);
         registry.add("kiosq.security.jwt-secret",
                 () -> "test-jwt-secret-test-jwt-secret-test-jwt-secret-1234567890");
