@@ -5,6 +5,7 @@ import com.kiosq.common.Actor;
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
 import com.kiosq.common.FeeProperties;
+import com.kiosq.common.PhoneNormalizer;
 import com.kiosq.order.dto.CreateOrderRequest;
 import com.kiosq.order.dto.CreateOrderResponse;
 import com.kiosq.order.entity.Order;
@@ -16,7 +17,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,7 +29,6 @@ public class OrderService {
     /** An unpaid order expires this long after creation. */
     public static final Duration UNPAID_LIFETIME = Duration.ofMinutes(30);
 
-    private static final Pattern NIGERIAN_PHONE = Pattern.compile("^(\\+234|234|0)[789][01]\\d{8}$");
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final ProductRepository productRepository;
@@ -94,12 +93,6 @@ public class OrderService {
         return new CreateOrderResponse(order.getId(), token.token(), order.getTotalKobo(), order.getExpiresAt());
     }
 
-    /** Removes spaces and dashes and checks the Nigerian pattern. Returns null when invalid. */
-    static String normalizePhone(String raw) {
-        if (raw == null) {
-            return null;
-        }
-        String cleaned = raw.replaceAll("[\\s-]", "");
-        return NIGERIAN_PHONE.matcher(cleaned).matches() ? cleaned : null;
-    }
+    /** Delegates to {@link PhoneNormalizer}. Kept so existing callers and tests do not change. */
+    static String normalizePhone(String raw) { return PhoneNormalizer.normalize(raw); }
 }
