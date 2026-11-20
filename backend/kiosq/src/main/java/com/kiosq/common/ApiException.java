@@ -48,6 +48,8 @@ public class ApiException extends RuntimeException {
             case INSPECTION_WINDOW_CLOSED -> "The inspection window has closed.";
             case TRANSFER_REFERENCE_CONFLICT -> "This order was already paid out with a different transfer reference.";
             case DISPUTE_ALREADY_RESOLVED -> "This dispute was already resolved.";
+            case PRODUCT_LIMIT_EXCEEDED -> "You can have at most 20 products. Delete one to add another.";
+            case RATE_LIMITED -> "Too many tries, wait a minute.";
             case INTERNAL_ERROR -> "Something went wrong. Please try again.";
         };
     }
