@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 /** A product. The floor price is private to the seller and must never be mapped to a public DTO. */
@@ -44,6 +45,11 @@ public class Product {
 
     public Product(UUID id, UUID sellerId, String name, String description, String imageUrl,
                    long askingPriceKobo, long floorPriceKobo) {
+        this(id, sellerId, name, description, imageUrl, askingPriceKobo, floorPriceKobo, Instant.now());
+    }
+
+    public Product(UUID id, UUID sellerId, String name, String description, String imageUrl,
+                   long askingPriceKobo, long floorPriceKobo, Instant createdAt) {
         this.id = id;
         this.sellerId = sellerId;
         this.name = name;
@@ -51,7 +57,7 @@ public class Product {
         this.imageUrl = imageUrl;
         this.askingPriceKobo = askingPriceKobo;
         this.floorPriceKobo = floorPriceKobo;
-        this.createdAt = Instant.now();
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
     }
 
     public UUID getId() { return id; }

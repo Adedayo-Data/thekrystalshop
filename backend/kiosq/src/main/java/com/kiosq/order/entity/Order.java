@@ -158,6 +158,14 @@ public class Order {
         this.state = target;
     }
 
+    /** Replaces the buyer token hash (token recovery). Does not touch state, ledger or PIN. */
+    public void replaceAccessTokenHash(String newHash) {
+        if (newHash == null || !newHash.matches("[0-9a-f]{64}")) {
+            throw new IllegalArgumentException("Invalid token hash");
+        }
+        this.accessTokenHash = newHash;
+    }
+
     /** Stores the encrypted PIN once, at payment confirmation. */
     public void storeEncryptedPin(byte[] ciphertext, byte[] iv, byte[] tag) {
         if (this.pinCiphertext != null) {

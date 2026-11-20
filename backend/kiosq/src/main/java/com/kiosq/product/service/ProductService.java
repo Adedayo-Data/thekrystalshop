@@ -3,7 +3,6 @@ package com.kiosq.product.service;
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
 import com.kiosq.product.dto.PublicProductView;
-import com.kiosq.product.entity.Product;
 import com.kiosq.product.repository.ProductRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,7 @@ public class ProductService {
         } catch (IllegalArgumentException e) {
             throw new ApiException(ErrorCode.PRODUCT_NOT_FOUND);
         }
-        Product p = repository.findByIdAndActiveTrue(id)
+        return repository.findPublicById(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
-        return new PublicProductView(p.getId(), p.getName(), p.getDescription(), p.getImageUrl(),
-                p.getAskingPriceKobo());
     }
 }

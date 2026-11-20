@@ -24,6 +24,12 @@ public class Seller {
     @Column(name = "display_name", nullable = false, length = 100)
     private String displayName;
 
+    @Column(name = "store_name", nullable = false, length = 100)
+    private String storeName;
+
+    @Column(name = "whatsapp_phone", length = 20)
+    private String whatsappPhone;
+
     @Column(name = "bank_name", length = 100)
     private String bankName;
 
@@ -40,11 +46,25 @@ public class Seller {
     }
 
     public Seller(UUID id, String email, String passwordHash, String displayName) {
+        this(id, email, passwordHash, displayName, displayName, null);
+    }
+
+    public Seller(UUID id, String email, String passwordHash, String displayName,
+                  String storeName, String whatsappPhone) {
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
         this.displayName = displayName;
+        this.storeName = storeName;
+        this.whatsappPhone = whatsappPhone;
         this.createdAt = Instant.now();
+    }
+
+    /** Updates the profile fields that are not bank details. */
+    public void updateProfile(String fullName, String storeName, String whatsappPhone) {
+        this.displayName = fullName;
+        this.storeName = storeName;
+        this.whatsappPhone = whatsappPhone;
     }
 
     /** Bank details are all set or all null (database CHECK). */
@@ -59,6 +79,8 @@ public class Seller {
     public String getPasswordHash() { return passwordHash; }
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
+    public String getStoreName() { return storeName; }
+    public String getWhatsappPhone() { return whatsappPhone; }
     public String getBankName() { return bankName; }
     public String getAccountNumber() { return accountNumber; }
     public String getAccountName() { return accountName; }
