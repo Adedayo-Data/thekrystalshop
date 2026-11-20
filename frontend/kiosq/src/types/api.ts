@@ -20,7 +20,78 @@ export type DeliveryMethod = 'SELLER' | 'TRUSTED_PERSON' | 'COURIER'
 export type DisputeStatus = 'OPEN' | 'RESOLVED_REFUND' | 'RESOLVED_RELEASE'
 
 // ---------- Auth ----------
-// No auth DTOs exist in the backend yet.
+
+export interface RegisterRequest {
+  fullName: string
+  storeName: string
+  email: string
+  whatsappPhone: string
+  password: string
+}
+
+/** identifier is an email or a phone number. */
+export interface LoginRequest {
+  identifier: string
+  password: string
+}
+
+export interface AdminLoginRequest {
+  email: string
+  password: string
+}
+
+export interface SellerProfile {
+  id: string
+  email: string
+  fullName: string
+  storeName: string
+  whatsappPhone: string
+  bankName: string | null
+  accountNumber: string | null
+  accountName: string | null
+  createdAt: string
+}
+
+export interface SellerAuthResponse {
+  token: string
+  profile: SellerProfile
+}
+
+export interface AdminProfile {
+  id: string
+  email: string
+}
+
+export interface AdminAuthResponse {
+  token: string
+  profile: AdminProfile
+}
+
+// ---------- Seller profile and products (request bodies) ----------
+
+export interface UpdateProfileRequest {
+  fullName: string
+  storeName: string
+  whatsappPhone: string
+  /** Bank fields: send all three or none. */
+  bankName?: string
+  accountNumber?: string
+  accountName?: string
+}
+
+/** Product body. With SellerProduct, the only type allowed to carry floorPriceKobo. */
+export interface ProductInput {
+  name: string
+  description: string
+  imageUrl: string
+  askingPriceKobo: number
+  floorPriceKobo?: number
+  active?: boolean
+}
+
+export interface BatchProductsRequest {
+  products: ProductInput[]
+}
 
 // ---------- Public ----------
 
@@ -79,8 +150,23 @@ export interface OrderView {
   sellerStoreName?: string
 }
 
+export type DisputeReason = 'NOT_DELIVERED_OR_DELAYED' | 'NOT_AS_DESCRIBED' | 'DAMAGED' | 'OTHER'
+
+export interface InitiatePaymentResponse {
+  checkoutLink: string
+}
+
+export interface RecoverTokenRequest {
+  buyerPhone: string
+}
+
+/** Returned once. Store it like any order token, never show or log it. */
+export interface RecoverTokenResponse {
+  accessToken: string
+}
+
 export interface ReportIssueRequest {
-  reason: string
+  reason: DisputeReason
   note?: string | null
   photoUrls: string[]
 }
@@ -117,6 +203,7 @@ export interface SellerOrderSummary {
   paidAt?: string
   dispatchedAt?: string
   deliveredAt?: string
+  productImageUrl?: string
 }
 
 export interface SellerOrderDetail extends SellerOrderSummary {

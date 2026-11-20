@@ -1,0 +1,35 @@
+import { request } from './client'
+import type {
+  DisputeView,
+  MarkPaidRequest,
+  MarkPaidResponse,
+  PayoutQueueItem,
+  ResolveDisputeRequest,
+} from '../types/api'
+
+export const listPayouts = () => request<PayoutQueueItem[]>('/admin/payouts', { auth: 'admin' })
+
+export const markPayoutPaid = (orderId: string, body: MarkPaidRequest) =>
+  request<MarkPaidResponse>(`/admin/payouts/${encodeURIComponent(orderId)}/mark-paid`, {
+    method: 'POST',
+    body,
+    auth: 'admin',
+  })
+
+export const listDisputes = (status?: string) =>
+  request<DisputeView[]>(`/admin/disputes${status ? `?status=${encodeURIComponent(status)}` : ''}`, {
+    auth: 'admin',
+  })
+
+export const resolveDispute = (id: string, body: ResolveDisputeRequest) =>
+  request<DisputeView>(`/admin/disputes/${encodeURIComponent(id)}/resolve`, {
+    method: 'POST',
+    body,
+    auth: 'admin',
+  })
+
+export const unlockPin = (orderId: string) =>
+  request<void>(`/admin/orders/${encodeURIComponent(orderId)}/unlock-pin`, {
+    method: 'POST',
+    auth: 'admin',
+  })
