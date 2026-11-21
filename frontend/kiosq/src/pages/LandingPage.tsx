@@ -1,112 +1,196 @@
 import { Link } from "react-router";
-import Card from "../components/Card";
-import ComingSoon from "../components/ComingSoon";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
+import { STICKER_LABEL, SUPPORT_EMAIL } from "../lib/config";
 
 const STEPS = [
   {
-    title: "Buyer pays into escrow",
-    body: "The buyer opens your link and pays. The money is held, not sent to you yet.",
+    title: "Share your product link",
+    body: `Add your item with a photo and price. Kiosq stamps "${STICKER_LABEL}" on your photo so buyers know your deal is safe.`,
   },
   {
-    title: "Seller sends the item",
-    body: "You send the item. The buyer gives the delivery person a 4-digit PIN, and you type it in on delivery.",
+    title: "Buyer pays upfront",
+    body: "Send your Kiosq link instead of your account number. The buyer pays first and gets a secret 4-digit PIN. You get an email the moment their payment lands.",
   },
   {
-    title: "Buyer confirms, money is released",
-    body: "The buyer has 24 hours to check the item. Then the money is released to you.",
+    title: "Deliver, enter the PIN, get paid",
+    body: "Hand over the item and collect the buyer's PIN to mark it delivered. The buyer has 24 hours to check the item. After that, we pay you out to your bank account.",
+  },
+];
+
+const PERKS = [
+  {
+    icon: "check" as const,
+    title: "The money is there before you ship",
+    body: "Every order is paid before you send anything, so you stop guessing who is serious.",
+  },
+  {
+    icon: "share" as const,
+    title: "Share in one tap",
+    body: "Send one product, or pick up to 4 and share a collage with a link to your Kiosq page.",
+  },
+  {
+    icon: "shield" as const,
+    title: "Your price stays yours",
+    body: "Buyers only see your asking price. Your own notes and settings are never shown to them.",
+  },
+  {
+    icon: "lock" as const,
+    title: "We handle disputes with you",
+    body: `If a buyer reports a problem, we see it right away and sort it out. Questions? ${SUPPORT_EMAIL}`,
   },
 ];
 
 const LINK_BASE =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 px-6 py-2 text-base font-bold";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-6 py-2 text-base font-bold";
 
 export default function LandingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-8 px-4 py-8">
-      <header className="flex flex-col items-center gap-4 text-center">
-        <Logo size="lg" />
-        <h1 className="text-3xl font-extrabold leading-tight">
-          Sell on WhatsApp and Instagram with trust
-        </h1>
-        <p className="text-base text-ink-soft">
-          Share a product link. Your buyer pays into escrow, and you get paid
-          when the deal is done.
-        </p>
-        <p className="inline-flex items-center gap-2 rounded-full border-2 border-trust bg-trust-wash px-4 py-2 text-sm font-bold text-trust">
-          <Icon name="shield" />
-          Pay safe with Kiosq
-        </p>
+    <div className="min-h-dvh bg-paper">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">
+        <Logo size="md" />
+        <nav className="flex items-center gap-2">
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink"
+          >
+            Log in
+          </Link>
+          <Link
+            to="/signup"
+            className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-5 text-sm font-bold text-white"
+          >
+            Sign up free
+          </Link>
+        </nav>
       </header>
 
-      <div className="flex flex-col gap-3">
-        <Link
-          to="/signup"
-          className={`${LINK_BASE} border-ink bg-ink text-white hard-offset`}
-        >
-          Create your free shop
-        </Link>
-        <Link
-          to="/login"
-          className={`${LINK_BASE} border-ink bg-card text-ink`}
-        >
-          Log in
-        </Link>
-      </div>
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pb-14 pt-4 md:gap-24 md:px-8 md:pt-10">
+        <section className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
+          <div className="flex flex-col items-start gap-5">
+            <p className="inline-flex items-center gap-2 rounded-full border-2 border-trust bg-trust-wash px-4 py-2 text-sm font-bold text-trust">
+              <Icon name="shield" />
+              Transactions protected by Kiosq
+            </p>
+            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
+              Stop losing DM buyers who are scared to pay first.
+            </h1>
+            <p className="max-w-xl text-base text-ink-soft md:text-lg">
+              Share one Kiosq link on WhatsApp, Instagram, or TikTok. Buyers pay upfront into
+              escrow, so you ship knowing the money is already there. You get paid once the buyer
+              confirms the item is genuine, or automatically after 24 hours if they say nothing.
+              ₦0 fees during beta.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link
+                to="/signup"
+                className={`${LINK_BASE} border-ink bg-ink text-white hard-offset`}
+              >
+                Create your free shop
+                <Icon name="chevron" />
+              </Link>
+              <Link to="/login" className={`${LINK_BASE} border-ink bg-card text-ink`}>
+                Log in
+              </Link>
+            </div>
+            <p className="text-sm text-hint">Sign up takes about a minute. No bank details needed to start.</p>
+          </div>
 
-      <section aria-labelledby="how-it-works" className="flex flex-col gap-3">
-        <h2 id="how-it-works" className="text-xl font-extrabold">
-          How it works
-        </h2>
-        <ol className="flex flex-col gap-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title}>
-              <Card className="flex gap-3">
+          <div aria-hidden="true" className="dot-grid rounded-card border-2 border-ink bg-card p-5 md:p-8">
+            <div className="mx-auto flex max-w-sm flex-col gap-4">
+              <div className="relative flex aspect-[4/3] items-center justify-center rounded-card border-2 border-ink bg-paper">
+                <Icon name="image" className="size-10 text-hint" />
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-kiosq-green px-3 py-1 text-xs font-extrabold text-black">
+                  <Icon name="shield" className="size-4" />
+                  {STICKER_LABEL}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 rounded-card border-2 border-trust bg-trust-wash p-3 text-trust">
+                <Icon name="check" className="shrink-0" />
+                <div>
+                  <p className="text-sm font-extrabold">Paid order ready to ship</p>
+                  <p className="text-xs">The buyer has paid. The money is held in escrow.</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between rounded-card border-2 border-ink bg-paper p-3">
+                <span className="text-sm font-bold">Buyer's delivery PIN</span>
+                <span className="font-mono text-lg font-extrabold tracking-[0.3em]">••••</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="how-it-works" className="flex flex-col gap-6">
+          <h2 id="how-it-works" className="text-2xl font-extrabold tracking-tight md:text-4xl">
+            How Kiosq works for you
+          </h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="flex gap-4 rounded-card border-2 border-ink bg-card p-5 md:flex-col">
                 <span
                   aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink font-bold"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-lg font-extrabold text-white"
                 >
                   {i + 1}
                 </span>
-                <div>
-                  <h3 className="font-bold">{step.title}</h3>
-                  <p className="text-sm text-ink-soft">{step.body}</p>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-lg font-extrabold">{step.title}</h3>
+                  <p className="text-sm text-ink-soft md:text-base">{step.body}</p>
                 </div>
-              </Card>
-            </li>
-          ))}
-        </ol>
-      </section>
+              </li>
+            ))}
+          </ol>
+          <div className="flex items-start gap-3 rounded-card border-2 border-trust bg-trust-wash p-4 md:items-center md:p-5">
+            <Icon name="check" className="mt-0.5 shrink-0 text-trust md:mt-0" />
+            <p className="font-bold text-trust">
+              Buyers pay before you ship. No chasing payment on delivery, and no getting ghosted
+              after you share your account number.
+            </p>
+          </div>
+        </section>
 
-      <Card className="flex items-start gap-3 border-trust bg-trust-wash">
-        <Icon name="lock" className="mt-0.5 shrink-0 text-trust" />
-        <p className="font-bold text-trust">
-          Your money is held in escrow until you confirm delivery.
+        <section aria-labelledby="built-for-sellers" className="flex flex-col gap-6">
+          <h2 id="built-for-sellers" className="text-2xl font-extrabold tracking-tight md:text-4xl">
+            Built for sellers like you
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PERKS.map((perk) => (
+              <li key={perk.title} className="flex flex-col gap-2 rounded-card border-2 border-ink bg-card p-5">
+                <span className="flex size-10 items-center justify-center rounded-full border-2 border-ink bg-kiosq-green text-black">
+                  <Icon name={perk.icon} />
+                </span>
+                <h3 className="text-base font-extrabold">{perk.title}</h3>
+                <p className="text-sm text-ink-soft">{perk.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="flex flex-col items-start gap-5 rounded-card bg-ink p-6 text-white md:flex-row md:items-center md:justify-between md:p-10">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-2xl font-extrabold md:text-4xl">Ready to sell with confidence?</h2>
+            <p className="text-sm text-white/80 md:text-base">
+              Create your shop, add your first product, and share the link today.
+            </p>
+          </div>
+          <Link
+            to="/signup"
+            className={`${LINK_BASE} w-full border-white bg-white text-ink md:w-auto`}
+          >
+            Create your free shop
+            <Icon name="chevron" />
+          </Link>
+        </section>
+      </main>
+
+      <footer className="border-t-2 border-ink px-4 py-6 text-center text-sm text-ink-soft">
+        <p>
+          Need help? Write to{" "}
+          <a className="font-bold text-ink underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>
         </p>
-      </Card>
-
-      <section aria-labelledby="more-soon" className="flex flex-col gap-4">
-        <h2 id="more-soon" className="text-xl font-extrabold">
-          More on the way
-        </h2>
-        <ComingSoon>
-          <Card>
-            <h3 className="font-bold">Haggle with a price chat</h3>
-            <p className="text-sm text-ink-soft">
-              Let buyers make an offer on your products.
-            </p>
-          </Card>
-        </ComingSoon>
-        <ComingSoon>
-          <Card>
-            <h3 className="font-bold">Share your whole catalog</h3>
-            <p className="text-sm text-ink-soft">
-              One link to all your products.
-            </p>
-          </Card>
-        </ComingSoon>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }

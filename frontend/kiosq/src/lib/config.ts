@@ -2,7 +2,9 @@
 export const BETA_CAP_KOBO = 5_000_000
 
 /** The only place the sticker text is written. */
-export const STICKER_LABEL = 'Pay Safe with Kiosq'
+export const STICKER_LABEL = 'Transactions protected by Kiosq'
+/** Where buyers and sellers write for help. */
+export const SUPPORT_EMAIL = 'support@usekiosq.shop'
 
 function readEnv(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined
