@@ -45,6 +45,11 @@ services:
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
 
+      # Resend API key for the "you have a paid order" email to sellers.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: "Kiosq <notifications@usekiosq.shop>"
       # First admin account, created on startup when no admin exists. Render asks for these on first deploy.
       - key: INITIAL_ADMIN_EMAIL
         sync: false
@@ -68,7 +73,9 @@ services:
         value: "0"
       - key: MAX_ORDER_KOBO
         value: "5000000"
+      # Beta: 0 confirmation requests means the 24-hour window is the only rule.
+      # An overdue DELIVERED order with no dispute goes straight to RELEASABLE.
       - key: RELEASE_MAX_CONFIRMATION_REQUESTS
-        value: "3"
+        value: "0"
       - key: RELEASE_CONFIRMATION_INTERVAL
         value: 6h

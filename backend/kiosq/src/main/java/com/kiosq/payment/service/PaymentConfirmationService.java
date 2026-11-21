@@ -2,7 +2,9 @@ package com.kiosq.payment.service;
 
 import com.kiosq.audit.service.AuditService;
 import com.kiosq.common.Actor;
+import com.kiosq.notify.SellerPaymentNotifier;
 import com.kiosq.order.entity.Order;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.kiosq.order.entity.OrderState;
 import com.kiosq.order.repository.OrderRepository;
 import com.kiosq.order.service.OrderStateMachine;
@@ -45,6 +47,10 @@ public class PaymentConfirmationService {
     private final PinService pinService;
     private final AuditService auditService;
     private final TransactionTemplate tx;
+
+    /** Optional, so unit tests can build this service without it. */
+    @Autowired(required = false)
+    private SellerPaymentNotifier sellerNotifier;
 
     public PaymentConfirmationService(OrderRepository orderRepository, FlutterwaveClient flutterwaveClient,
                                       OrderStateMachine stateMachine, PinService pinService,
@@ -109,7 +115,12 @@ public class PaymentConfirmationService {
         }
 
         try {
-            return tx.execute(status -> applyVerified(order.getId(), reference, reported, source));
+            ConfirmOutcome outcome = tx.execute(status -> applyVerified(order.getId(), reference, reported, source));
+            // The transaction has committed here. Mail problems never change the outcome.
+            if (outcome instanceof ConfirmOutcome.Confirmed confirmed && sellerNotifier != null) {
+                sellerNotifier.notifyPaid(confirmed.orderId());
+            }
+            return outcome;
         } catch (DataIntegrityViolationException e) {
             log.warn("Unique constraint hit while confirming order {}", order.getId());
             return new ConfirmOutcome.ReferenceInUse();
