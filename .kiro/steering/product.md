@@ -29,8 +29,8 @@ Merchant bank details are added later in the profile screen, before the first pa
 2. Share to WhatsApp. Two ways:
    - Single product: share the product image with a caption specific to that product.
    - Bulk share: the app builds a collage of 2 to 4 selected products (layout fits the count, no repeated photos; 1 product falls back to single share) plus the general caption. The collage is the first image in the WhatsApp status queue, because the WhatsApp share API only lets us attach a caption to the first image. The text box applies only to that first image.
-3. AI haggling within a seller-set floor price (NOT in the beta MVP, shown as "Coming Soon" in the UI)
-4. Storefront (not in the MVP loop)
+3. AI haggling within a seller-set floor price (NOT in the beta MVP, not shown in the UI at all)
+4. Storefront: a minimal public seller page at /s/<sellerId> (GET /api/v1/stores/{sellerId}), used by the bulk-share caption
 
 ## Beta MVP: in scope
 - Seller signup, login, and a minimal profile screen for store name, WhatsApp number and payout bank details
@@ -72,8 +72,8 @@ Never write any of these in the UI, captions, stickers or marketing, even if a S
 - Instant or "within 3 minutes" payout. Payouts are manual in the beta.
 - Invented numbers: seller counts, deal counts, ratings, "orders fulfilled", testimonials, stock counts ("3 bundles left"), "Live System".
 - "Rider". Use "delivery person".
-Allowed: "Your money is held in escrow until you confirm delivery", "Pay safe with Kiosq", "Released after you confirm or after 24 hours with no issue".
-The canvas sticker says "Pay Safe with Kiosq". Do not use "Verified Stock": we do not verify stock.
+Allowed: "Your money is held in escrow until you confirm delivery", "Pay safe with Kiosq", "Transactions protected by Kiosq". Beta: the buyer pages do not state the auto-release rule in so many words, but always show the 24-hour inspection deadline. Landing copy is seller-focused and must not promise instant payouts.
+The canvas sticker and landing badge say "Transactions protected by Kiosq". Do not use "Verified Stock": we do not verify stock.
 
 ## Beta success targets
 5 sellers and 10 completed real deals by November 26, 2026.

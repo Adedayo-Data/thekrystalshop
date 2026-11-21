@@ -24,11 +24,13 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 | buyer_product_page | `/p/:productId` | `GET /products/{id}` | MVP. Make Offer, rating, orders fulfilled, stock count, material table, location are Coming Soon or hidden |
 | (new) buyer checkout sheet | on `/p/:productId` | `POST /orders`, `POST /orders/{id}/pay` | MVP, no Stitch design yet. Collects name, phone, delivery address |
 | escrow_payment_tracking | `/orders/:orderId` | `GET /orders/{id}`, `confirm-delivery`, `disputes`, `return-rules`, `recover-token` | MVP, with the PIN card, report-issue form and "get back into your order" added |
-| ai_negotiation_chat | `/p/:productId/offer` | none | Coming Soon |
+| (new) seller storefront | `/s/:sellerId` | `GET /stores/{sellerId}` | MVP |
 | (new) admin payouts and disputes | `/admin` | `/admin/**` | MVP, plain functional UI, admin login at `/admin/login` |
 | brand logo screens | assets | none | Use as logo files |
 
-## Coming Soon rule
+## Coming Soon rule (suspended for the beta)
+- The beta UI shows no Coming Soon cards or disabled controls. Only features that work are shown. The rules below apply again if Coming Soon items return.
+
 - Every Stitch screen or control outside the MVP loop still renders, so the product feels whole. It is disabled and marked "Coming Soon".
 - Use one shared `<ComingSoon>` wrapper or pill. The control gets `aria-disabled="true"` and is not focusable as an action. Inputs and send buttons are `disabled`. Tapping does nothing and makes no network call.
 - Anything inside a Coming Soon area that looks like data (offers, counter prices, views, ratings) must be labelled "Sample" or removed. Never show invented numbers as if they were real.
@@ -53,7 +55,7 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 6. "Save as Draft" saves the product with `active: false`. "Save and Share" saves it, then opens the share sheet.
 
 ## Canvas stickers and collages (client side only)
-- Sticker: draw the label on the product photo on a canvas (position bottom corner, high contrast, readable at WhatsApp preview size). The label is the constant `STICKER_LABEL = "Pay Safe with Kiosq"`, defined once. Do not use "Verified Stock".
+- Sticker: draw the label on the product photo on a canvas (position bottom corner, high contrast, readable at WhatsApp preview size). The label is the constant `STICKER_LABEL = "Transactions protected by Kiosq"`, defined once. Do not use "Verified Stock".
 - Collage: 1 to 4 products chosen by the seller, never repeating a photo to fill a slot. 1 product uses the single-product share. 2 products: a 2-panel split. 3 products: 1 large tile and 2 small tiles. 4 products: a 2x2 grid. More than 4 selected: ask the seller to trim to 4, or offer a random pick of 4. Exported as a JPEG or WebP under 1 MB. Built from the in-memory photos or from Cloudinary URLs loaded with `crossOrigin="anonymous"`.
 - Never draw the floor price, a PIN, or any token on stickers or collages. The asking price and the product link are fine.
 - Share through the Web Share API with the file when supported (`navigator.canShare({files})`). If not, download the image and open `https://wa.me/?text=<encoded caption and link>`. Single product: image plus that product's caption. Bulk: collage first, with the general caption on that first image only.

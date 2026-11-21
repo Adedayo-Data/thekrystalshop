@@ -9,7 +9,7 @@ CREATED -> PAID -> DISPATCHED -> DELIVERED -> RELEASABLE -> PAID_OUT
 - PAID: payment verified with Flutterwave. Money is held. A 4-digit delivery PIN is generated and shown only to the buyer.
 - DISPATCHED: seller marks the item sent (optional packed-item photo, and who is delivering: seller, someone they trust, or a courier).
 - DELIVERED: the correct PIN is entered. The 24-hour inspection window starts now.
-- RELEASABLE: the window ended with no dispute, or the buyer tapped "Confirm delivery and release funds". In the case where the window ended with no dispute, before funds are released to the seller the buyer has to be asked if everything is cleared on their end. If they don't answer after multiple attempt then the funds are released
+- RELEASABLE: the window ended with no dispute, or the buyer tapped "Confirm delivery and release funds". In the case where the window ended with no dispute, before funds are released to the seller the buyer has to be asked if everything is cleared on their end. Beta: no confirmation requests are sent (RELEASE_MAX_CONFIRMATION_REQUESTS=0), so the 24-hour window is the only rule. The buyer can confirm early or report an issue.
 - PAID_OUT: an admin paid the seller and recorded the transfer reference.
 - DISPUTED: the buyer reported an issue during the window. Payout is paused. An admin resolves it to REFUNDED or RELEASABLE.
 - REFUNDED: an admin returned the money to the buyer and recorded it.
