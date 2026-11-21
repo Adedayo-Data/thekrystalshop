@@ -13,7 +13,6 @@ import EditProductPage from './pages/EditProductPage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import OfferComingSoonPage from './pages/OfferComingSoonPage'
 import OrderPage from './pages/OrderPage'
 import ProductPage from './pages/ProductPage'
 import ProductsPage from './pages/ProductsPage'
@@ -23,6 +22,7 @@ import SellerLayout from './pages/SellerLayout'
 import SellerOrderPage from './pages/SellerOrderPage'
 import SellerOrdersPage from './pages/SellerOrdersPage'
 import SignupPage from './pages/SignupPage'
+import StorefrontPage from './pages/StorefrontPage'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -84,7 +84,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/p/:productId" element={<ProductPage />} />
-        <Route path="/p/:productId/offer" element={<OfferComingSoonPage />} />
+        <Route path="/s/:sellerId" element={<StorefrontPage />} />
         <Route path="/orders/:orderId" element={<OrderPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>

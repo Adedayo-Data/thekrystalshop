@@ -1,7 +1,6 @@
 import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
 import { STICKER_LABEL } from './config'
-import { formatNaira } from './money'
 import { productLink, shareImageWithCaption, shareProduct } from './share'
 import type { ShareOutcome } from './share'
 
@@ -127,12 +126,19 @@ export async function renderCollage(urls: string[]): Promise<Blob> {
   return last
 }
 
-/** General caption: names, asking prices and links. Never uses the floor price. */
-export function buildBulkCaption(products: SellerProduct[], origin: string): string {
-  const lines = products.map(
-    (p) => `${p.name} - ${formatNaira(p.askingPriceKobo)}\n${productLink(origin, p.id)}`,
-  )
-  return `${lines.join('\n\n')}\n\nPay safe with Kiosq: your money is held in escrow until you confirm delivery.`
+/**
+ * General caption for 2 to 4 products. With a seller id it links to the seller's Kiosq page, where buyers see all
+ * products. Without one it lists the direct product links. Never uses the floor price.
+ */
+export function buildBulkCaption(
+  products: SellerProduct[],
+  origin: string,
+  sellerId?: string,
+): string {
+  if (sellerId) {
+    return `See all my products and pay safe on Kiosq: ${origin}/s/${sellerId}`
+  }
+  return `Order now as seen:\n${products.map((p) => productLink(origin, p.id)).join('\n')}`
 }
 
 /** Shares 1 product as a single share, or 2 to 4 as a collage with the general caption. */

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { getProfile } from "../api/seller";
 import type { SellerProduct } from "../types/api";
 import {
   buildCaption,
@@ -15,7 +16,6 @@ import {
   shareCollage,
 } from "../lib/collage";
 import Button from "./Button";
-import ComingSoon from "./ComingSoon";
 import Sheet from "./Sheet";
 
 type ShareSheetProps = {
@@ -80,7 +80,7 @@ function SingleShare({ product }: { product: SellerProduct }) {
         {preview ? (
           <img
             src={preview}
-            alt={`${product.name} with the Pay Safe with Kiosq sticker`}
+            alt={`${product.name} with the Transactions protected by Kiosq sticker`}
             className="block w-full"
           />
         ) : (
@@ -106,11 +106,6 @@ function SingleShare({ product }: { product: SellerProduct }) {
         />
       </div>
 
-      <ComingSoon>
-        <Button variant="secondary" disabled>
-          Regenerate caption
-        </Button>
-      </ComingSoon>
 
       <Button variant="whatsapp" onClick={onShare} loading={busy}>
         Share to WhatsApp
@@ -132,6 +127,18 @@ function SingleShare({ product }: { product: SellerProduct }) {
 
 function BulkShare({ products }: { products: SellerProduct[] }) {
   const captionId = useId();
+  const [sellerId, setSellerId] = useState<string | undefined>();
+  useEffect(() => {
+    let cancelled = false;
+    getProfile()
+      .then((profile) => {
+        if (!cancelled) setSellerId(profile.id);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const needsTrim = products.length > COLLAGE_MAX;
   const [pickedIds, setPickedIds] = useState<string[]>(() =>
     needsTrim ? [] : products.map((p) => p.id),
@@ -145,7 +152,7 @@ function BulkShare({ products }: { products: SellerProduct[] }) {
   const chosen = products.filter((p) => pickedIds.includes(p.id));
   const ready = chosen.length >= 2 && chosen.length <= COLLAGE_MAX;
   const caption =
-    editedCaption ?? buildBulkCaption(chosen, window.location.origin);
+    editedCaption ?? buildBulkCaption(chosen, window.location.origin, sellerId);
   const photoKey = chosen.map((p) => p.imageUrl).join("|");
 
   useEffect(() => {
@@ -235,7 +242,7 @@ function BulkShare({ products }: { products: SellerProduct[] }) {
             {preview ? (
               <img
                 src={preview}
-                alt="Collage of your products with the Pay Safe with Kiosq sticker"
+                alt="Collage of your products with the Transactions protected by Kiosq sticker"
                 className="block w-full"
               />
             ) : (

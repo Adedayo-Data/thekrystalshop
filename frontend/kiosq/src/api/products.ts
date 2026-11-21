@@ -1,5 +1,5 @@
 import { request } from './client'
-import type { BatchProductsRequest, ProductInput, PublicProductView, SellerProduct } from '../types/api'
+import type { BatchProductsRequest, ProductInput, PublicProductView, SellerProduct, StorefrontView } from '../types/api'
 
 export const getPublicProduct = (id: string) =>
   request<PublicProductView>(`/products/${encodeURIComponent(id)}`)
@@ -18,3 +18,5 @@ export const updateProduct = (id: string, body: ProductInput) =>
     body,
     auth: 'seller',
   })
+export const getStorefront = (sellerId: string) =>
+  request<StorefrontView>(`/stores/${encodeURIComponent(sellerId)}`)

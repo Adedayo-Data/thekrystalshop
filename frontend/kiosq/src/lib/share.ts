@@ -1,7 +1,6 @@
 import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
 import { STICKER_LABEL } from './config'
-import { formatNaira } from './money'
 
 export type ShareOutcome = 'shared' | 'fallback-opened' | 'caption-only' | 'cancelled'
 
@@ -18,10 +17,11 @@ export function productLink(origin: string, productId: string): string {
 }
 
 export function buildCaption(
-  p: { name: string; askingPriceKobo: number },
+  _p: { name: string; askingPriceKobo: number },
   link: string,
 ): string {
-  return `${p.name}\n${formatNaira(p.askingPriceKobo)}\nPay safe with Kiosq: your money is held in escrow until you confirm delivery.\n${link}`
+  void _p
+  return `Order now as seen: ${link}`
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -47,7 +47,7 @@ export async function renderSticker(imageUrl: string): Promise<Blob> {
   if (!ctx) throw new Error('Canvas is not available')
   ctx.drawImage(img, 0, 0, width, height)
 
-  const fontSize = Math.max(14, Math.round(width * 0.045))
+  const fontSize = Math.max(14, Math.round(width * 0.04))
   ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`
   ctx.textBaseline = 'middle'
   const padX = fontSize * 0.9
