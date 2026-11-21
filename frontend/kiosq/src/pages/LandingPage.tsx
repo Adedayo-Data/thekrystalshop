@@ -210,6 +210,14 @@ export default function LandingPage() {
             {SUPPORT_EMAIL}
           </a>
         </p>
+        <p className="mt-2 flex justify-center gap-4 font-bold">
+          <Link to="/terms" className="underline">
+            Terms of Service
+          </Link>
+          <Link to="/privacy" className="underline">
+            Privacy Policy
+          </Link>
+        </p>
       </footer>
     </div>
   );

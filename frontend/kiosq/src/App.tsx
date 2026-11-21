@@ -15,6 +15,7 @@ import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrderPage from './pages/OrderPage'
+import PrivacyPage from './pages/PrivacyPage'
 import ProductPage from './pages/ProductPage'
 import ProductsPage from './pages/ProductsPage'
 import ProfilePage from './pages/ProfilePage'
@@ -23,6 +24,7 @@ import SellerLayout from './pages/SellerLayout'
 import SellerOrderPage from './pages/SellerOrderPage'
 import SellerOrdersPage from './pages/SellerOrdersPage'
 import SignupPage from './pages/SignupPage'
+import TermsPage from './pages/TermsPage'
 import StorefrontPage from './pages/StorefrontPage'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -73,6 +75,8 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/auth/google" element={<GoogleCallbackPage />} />
         <Route element={<RequireSeller />}>
           <Route path="/app" element={<SellerLayout />}>

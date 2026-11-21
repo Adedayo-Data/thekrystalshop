@@ -114,6 +114,17 @@ export default function SignupPage() {
           Create account
         </Button>
       </form>
+      <p className="text-center text-xs text-ink-soft">
+        By signing up you agree to our{' '}
+        <Link to="/terms" className="font-bold underline">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" className="font-bold underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
       <p className="text-center text-sm text-ink">
         Already have an account?{' '}
         <Link to="/login" className="font-bold underline">
