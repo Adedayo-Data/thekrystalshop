@@ -4,5 +4,12 @@ package com.kiosq.seller.dto;
 public record DashboardSummary(long availablePayoutKobo,
                                long lockedInEscrowKobo,
                                long awaitingPinCount,
-                               long dealsCompletedCount) {
+                               long dealsCompletedCount,
+                               long paidOrderCount) {
+
+    /** Same summary with no PAID orders. */
+    public DashboardSummary(long availablePayoutKobo, long lockedInEscrowKobo, long awaitingPinCount,
+                            long dealsCompletedCount) {
+        this(availablePayoutKobo, lockedInEscrowKobo, awaitingPinCount, dealsCompletedCount, 0L);
+    }
 }

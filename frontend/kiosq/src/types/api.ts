@@ -105,6 +105,12 @@ export interface PublicProductView {
   sellerStoreName?: string
 }
 
+/** GET /api/v1/stores/{sellerId}. A seller's public page: active products only, no floor price. */
+export interface StorefrontView {
+  storeName: string
+  products: PublicProductView[]
+}
+
 // ---------- Buyer ----------
 
 /** POST /api/v1/orders body. No price, fee, state or email field. */
@@ -190,6 +196,7 @@ export interface DashboardSummary {
   lockedInEscrowKobo: number
   awaitingPinCount: number
   dealsCompletedCount: number
+  paidOrderCount: number
 }
 
 export interface SellerOrderSummary {

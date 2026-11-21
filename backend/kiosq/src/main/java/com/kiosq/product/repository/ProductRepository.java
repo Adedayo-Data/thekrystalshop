@@ -25,4 +25,6 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     Optional<Product> findByIdAndSellerId(UUID id, UUID sellerId);
 
     List<Product> findBySellerIdOrderByCreatedAtDescIdDesc(UUID sellerId);
+
+    List<Product> findBySellerIdAndActiveTrueOrderByCreatedAtDescIdDesc(UUID sellerId);
 }

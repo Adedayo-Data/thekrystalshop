@@ -15,7 +15,8 @@ public class DashboardQueryRepository {
               CAST(COALESCE(SUM(item_price_kobo - seller_fee_kobo)
                     FILTER (WHERE state = 'RELEASABLE'), 0) AS BIGINT)                                  AS available_payout_kobo,
               COUNT(*) FILTER (WHERE state = 'DISPATCHED')                                              AS awaiting_pin_count,
-              COUNT(*) FILTER (WHERE state = 'PAID_OUT')                                                AS deals_completed_count
+              COUNT(*) FILTER (WHERE state = 'PAID_OUT')                                                AS deals_completed_count,
+              COUNT(*) FILTER (WHERE state = 'PAID')                                                    AS paid_order_count
             FROM orders
             WHERE seller_id = ?
               AND state IN ('PAID','DISPATCHED','DELIVERED','DISPUTED','RELEASABLE','PAID_OUT')
@@ -33,7 +34,8 @@ public class DashboardQueryRepository {
                         rs.getLong("available_payout_kobo"),
                         rs.getLong("locked_in_escrow_kobo"),
                         rs.getLong("awaiting_pin_count"),
-                        rs.getLong("deals_completed_count")),
+                        rs.getLong("deals_completed_count"),
+                        rs.getLong("paid_order_count")),
                 sellerId);
     }
 }

@@ -1,0 +1,46 @@
+package com.kiosq.product.controller;
+
+import com.kiosq.common.ApiException;
+import com.kiosq.common.ErrorCode;
+import com.kiosq.product.dto.PublicProductView;
+import com.kiosq.product.dto.StorefrontView;
+import com.kiosq.product.repository.ProductRepository;
+import com.kiosq.seller.repository.SellerRepository;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Public seller page by seller id. No login. Shows only active products and never the floor price. */
+@RestController
+@RequestMapping("/api/v1/stores")
+public class StorefrontController {
+
+    private final ProductRepository products;
+    private final SellerRepository sellers;
+
+    public StorefrontController(ProductRepository products, SellerRepository sellers) {
+        this.products = products;
+        this.sellers = sellers;
+    }
+
+    @GetMapping("/{sellerId}")
+    @Transactional(readOnly = true)
+    public StorefrontView get(@PathVariable("sellerId") String rawId) {
+        UUID id;
+        try {
+            id = UUID.fromString(rawId);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.PRODUCT_NOT_FOUND);
+        }
+        var seller = sellers.findById(id).orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
+        List<PublicProductView> items = products.findBySellerIdAndActiveTrueOrderByCreatedAtDescIdDesc(id).stream()
+                .map(p -> new PublicProductView(p.getId(), p.getName(), p.getDescription(), p.getImageUrl(),
+                        p.getAskingPriceKobo(), seller.getStoreName()))
+                .toList();
+        return new StorefrontView(seller.getStoreName(), items);
+    }
+}
