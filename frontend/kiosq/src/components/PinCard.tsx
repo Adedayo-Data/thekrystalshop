@@ -19,8 +19,12 @@ export default function PinCard({ state, pin }: PinCardProps) {
       <p aria-label={`PIN ${pin.split("").join(" ")}`} className="text-4xl font-extrabold tracking-[0.3em]">
         {pin}
       </p>
-      <p className="text-sm text-ink-soft">
-        Give this PIN to the delivery person only when you have your item.
+      <p
+        role="note"
+        className="rounded-card border-2 border-warn bg-warn-wash p-3 text-left text-sm font-bold text-ink"
+      >
+        Save this 4-digit PIN now. You must give it to the delivery person when your item arrives to mark
+        your order as delivered.
       </p>
     </Card>
   );

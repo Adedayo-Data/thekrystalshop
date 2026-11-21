@@ -5,7 +5,6 @@ import type { SellerProduct } from '../types/api'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import CheckoutSheet from '../components/CheckoutSheet'
-import ComingSoon from '../components/ComingSoon'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import Icon from '../components/Icon'
@@ -13,6 +12,7 @@ import LoadingState from '../components/LoadingState'
 import Logo from '../components/Logo'
 import ProductImage from '../components/ProductImage'
 import ShareSheet from '../components/ShareSheet'
+import { SUPPORT_EMAIL } from '../lib/config'
 import { formatNaira } from '../lib/money'
 import { tokenStore } from '../lib/tokenStore'
 import { useAsync } from '../lib/useAsync'
@@ -57,8 +57,9 @@ export default function ProductPage() {
     const product = state.data
     const ownProduct = owner.state.status === 'ready' ? owner.state.data : null
     body = (
-      <div className="flex flex-col gap-4">
-        <ProductImage url={product.imageUrl} alt={product.name} width={390} priority />
+      <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-10">
+        <ProductImage url={product.imageUrl} alt={product.name} width={560} priority />
+        <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-extrabold text-ink">{product.name}</h1>
           <p className="text-2xl font-bold text-ink">{formatNaira(product.priceKobo)}</p>
@@ -81,7 +82,7 @@ export default function ProductPage() {
             your item.
           </p>
           <p className="text-base text-ink-soft">
-            Released after you confirm or after 24 hours with no issue.
+            After delivery you have 24 hours to check your item and report any problem.
           </p>
         </Card>
 
@@ -106,11 +107,6 @@ export default function ProductPage() {
         ) : (
           <div className="flex flex-col gap-3">
             <Button onClick={() => setCheckoutOpen(true)}>Buy</Button>
-            <ComingSoon>
-              <Button variant="secondary" disabled>
-                Make an offer
-              </Button>
-            </ComingSoon>
             <CheckoutSheet
               product={product}
               open={checkoutOpen}
@@ -118,16 +114,23 @@ export default function ProductPage() {
             />
           </div>
         )}
+        </div>
       </div>
     )
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-4 md:max-w-5xl md:px-8 md:py-8">
       <header>
         <Logo size="md" />
       </header>
       {body}
+      <p className="text-center text-sm text-ink-soft">
+        Need help? Write to{' '}
+        <a className="font-bold text-ink underline" href={`mailto:${SUPPORT_EMAIL}`}>
+          {SUPPORT_EMAIL}
+        </a>
+      </p>
     </main>
   )
 }

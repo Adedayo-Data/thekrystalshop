@@ -16,6 +16,7 @@ import ReceiptLinkCard from "../components/ReceiptLinkCard";
 import RecoverAccess from "../components/RecoverAccess";
 import ReportIssueSheet from "../components/ReportIssueSheet";
 import StatusBadge from "../components/StatusBadge";
+import { SUPPORT_EMAIL } from "../lib/config";
 import { messageFor } from "../lib/errors";
 import { readTokenFromLocation } from "../lib/orderToken";
 import { tokenStore } from "../lib/tokenStore";
@@ -92,7 +93,7 @@ export default function OrderPage() {
     </header>
   );
   const shell = (content: React.ReactNode) => (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 bg-paper px-4 pb-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 bg-paper px-4 pb-10 md:max-w-xl md:py-6">
       {header}
       {content}
     </main>
@@ -182,7 +183,7 @@ export default function OrderPage() {
             </p>
           ) : null}
           <p className="text-sm text-ink-soft">
-            Released after you confirm or after 24 hours with no issue.
+            Happy with your item? Tap confirm. Something wrong? Report it before the deadline.
           </p>
           {confirmError ? <ErrorState error={confirmError} onRetry={reload} /> : null}
           <Button onClick={handleConfirm} loading={confirming}>
@@ -190,7 +191,8 @@ export default function OrderPage() {
             Confirm delivery and release funds
           </Button>
           {windowOpen ? (
-            <Button variant="secondary" onClick={() => setReportOpen(true)}>
+            <Button variant="danger" onClick={() => setReportOpen(true)}>
+              <Icon name="warning" />
               Report an issue
             </Button>
           ) : (
@@ -202,9 +204,7 @@ export default function OrderPage() {
       {state === "RELEASABLE" ? (
         <Card className="flex flex-col gap-1">
           <p className="text-base font-bold">Waiting for payout</p>
-          <p className="text-sm text-ink-soft">
-            Released after you confirm or after 24 hours with no issue.
-          </p>
+          <p className="text-sm text-ink-soft">Your inspection window has ended. The seller is being paid.</p>
         </Card>
       ) : null}
 
@@ -218,6 +218,17 @@ export default function OrderPage() {
       {state === "DELIVERED" || state === "DISPUTED" || state === "RELEASABLE" ? (
         <ReceiptLinkCard orderId={orderId} />
       ) : null}
+
+      <Card className="flex flex-col gap-1">
+        <p className="text-base font-bold">Need help with this order?</p>
+        <p className="text-sm text-ink-soft">
+          Write to{" "}
+          <a className="font-bold text-ink underline" href={`mailto:${SUPPORT_EMAIL}?subject=Order%20${encodeURIComponent(orderId)}`}>
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          and include this order number: <span className="break-all font-bold text-ink">{orderId}</span>
+        </p>
+      </Card>
 
       <ReportIssueSheet
         orderId={orderId}
