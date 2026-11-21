@@ -336,3 +336,21 @@ export interface ErrorResponse {
   code: ErrorCode
   message: string
 }
+
+// ---------- Admin: link activity ----------
+
+/** GET /api/v1/admin/activity. Distinct anonymous visitors per window. Orders are all-time. */
+export interface ActivityRow {
+  productId: string
+  productName: string
+  sellerId: string
+  storeName: string
+  visitors24h: number
+  visitors7d: number
+  visitorsAll: number
+  buyTaps24h: number
+  buyTaps7d: number
+  buyTapsAll: number
+  ordersCreated: number
+  ordersPaid: number
+}

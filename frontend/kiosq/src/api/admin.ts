@@ -1,5 +1,6 @@
 import { request } from './client'
 import type {
+  ActivityRow,
   DisputeView,
   MarkPaidRequest,
   MarkPaidResponse,
@@ -33,3 +34,5 @@ export const unlockPin = (orderId: string) =>
     method: 'POST',
     auth: 'admin',
   })
+
+export const listActivity = () => request<ActivityRow[]>('/admin/activity', { auth: 'admin' })

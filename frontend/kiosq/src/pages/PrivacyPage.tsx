@@ -34,6 +34,7 @@ export default function PrivacyPage() {
         <Bullets
           items={[
             'Basic technical data such as IP address and device or browser type, used for security and to limit abuse.',
+            'Anonymous visit counts for product links: a random ID kept in your browser, with the product and the day. It holds no name, phone number or IP address.',
             'Records of what happened to each order (for example paid, dispatched, delivered), for accuracy and disputes.',
           ]}
         />

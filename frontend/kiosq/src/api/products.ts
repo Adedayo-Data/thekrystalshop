@@ -20,3 +20,6 @@ export const updateProduct = (id: string, body: ProductInput) =>
   })
 export const getStorefront = (sellerId: string) =>
   request<StorefrontView>(`/stores/${encodeURIComponent(sellerId)}`)
+
+export const trackProductEvent = (id: string, body: { type: 'VIEW' | 'BUY_TAP'; visitorId: string }) =>
+  request<void>(`/products/${encodeURIComponent(id)}/events`, { method: 'POST', body })

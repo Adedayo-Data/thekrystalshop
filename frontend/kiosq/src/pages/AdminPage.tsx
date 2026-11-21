@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { listDisputes, listPayouts, markPayoutPaid, resolveDispute, unlockPin } from '../api/admin'
+import { listActivity, listDisputes, listPayouts, markPayoutPaid, resolveDispute, unlockPin } from '../api/admin'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Card from '../components/Card'
@@ -45,6 +45,7 @@ export default function AdminPage() {
   const navigate = useNavigate()
   const payouts = usePolledAsync(() => listPayouts())
   const disputes = usePolledAsync(() => listDisputes())
+  const activity = usePolledAsync(() => listActivity())
   const [refs, setRefs] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState<Pending | null>(null)
@@ -166,7 +167,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Admin</h1>
         <Button variant="secondary" onClick={logout}>
@@ -184,6 +185,64 @@ export default function AdminPage() {
           {message.text}
         </p>
       ) : null}
+
+      <section className="flex flex-col gap-3" aria-labelledby="activity-h">
+        <h2 id="activity-h" className="text-xl font-bold">
+          Link activity
+        </h2>
+        <p className="text-sm text-ink-soft">
+          Anonymous visitors who opened a product link, and how many tapped Buy. Orders are all time. Visits from
+          logged-in sellers are not counted.
+        </p>
+        {activity.state.status === 'loading' ? <LoadingState message="Loading link activity" /> : null}
+        {activity.state.status === 'error' ? (
+          <ErrorState error={activity.state.error} onRetry={activity.reload} />
+        ) : null}
+        {activity.state.status === 'ready' && activity.state.data.length === 0 ? (
+          <EmptyState title="No products yet" text="Products show here once sellers add them." />
+        ) : null}
+        {activity.state.status === 'ready' && activity.state.data.length > 0 ? (
+          <div className="overflow-x-auto rounded-card border-2 border-ink bg-card">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr className="border-b-2 border-ink bg-paper">
+                  <th rowSpan={2} className="p-2">Store and product</th>
+                  <th colSpan={3} className="p-2 text-center">Visitors</th>
+                  <th colSpan={3} className="p-2 text-center">Buy taps</th>
+                  <th rowSpan={2} className="p-2 text-center">Orders</th>
+                  <th rowSpan={2} className="p-2 text-center">Paid</th>
+                </tr>
+                <tr className="border-b-2 border-ink bg-paper text-xs">
+                  <th className="p-2 text-center">24h</th>
+                  <th className="p-2 text-center">7d</th>
+                  <th className="p-2 text-center">All</th>
+                  <th className="p-2 text-center">24h</th>
+                  <th className="p-2 text-center">7d</th>
+                  <th className="p-2 text-center">All</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activity.state.data.map((r) => (
+                  <tr key={r.productId} className="border-b border-rule">
+                    <td className="p-2">
+                      <span className="block font-bold">{r.productName}</span>
+                      <span className="text-xs text-ink-soft">{r.storeName}</span>
+                    </td>
+                    <td className="p-2 text-center">{r.visitors24h}</td>
+                    <td className="p-2 text-center">{r.visitors7d}</td>
+                    <td className="p-2 text-center font-bold">{r.visitorsAll}</td>
+                    <td className="p-2 text-center">{r.buyTaps24h}</td>
+                    <td className="p-2 text-center">{r.buyTaps7d}</td>
+                    <td className="p-2 text-center font-bold">{r.buyTapsAll}</td>
+                    <td className="p-2 text-center">{r.ordersCreated}</td>
+                    <td className="p-2 text-center font-bold">{r.ordersPaid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="payouts-h">
         <h2 id="payouts-h" className="text-xl font-bold">

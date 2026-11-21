@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getPublicProduct, listSellerProducts } from '../api/products'
 import type { SellerProduct } from '../types/api'
@@ -14,6 +14,7 @@ import ProductImage from '../components/ProductImage'
 import ShareSheet from '../components/ShareSheet'
 import { SUPPORT_EMAIL } from '../lib/config'
 import { formatNaira } from '../lib/money'
+import { trackEvent } from '../lib/tracking'
 import { tokenStore } from '../lib/tokenStore'
 import { useAsync } from '../lib/useAsync'
 
@@ -39,6 +40,10 @@ export default function ProductPage() {
 
   const { state, reload } = useAsync(() => getPublicProduct(productId), [productId])
   const owner = useAsync(() => findOwnProduct(productId), [productId])
+  const productLoaded = state.status === 'ready'
+  useEffect(() => {
+    if (productLoaded) trackEvent(productId, 'VIEW')
+  }, [productId, productLoaded])
 
   let body
   if (state.status === 'loading') {
@@ -106,7 +111,14 @@ export default function ProductPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <Button onClick={() => setCheckoutOpen(true)}>Buy</Button>
+            <Button
+              onClick={() => {
+                trackEvent(product.id, 'BUY_TAP')
+                setCheckoutOpen(true)
+              }}
+            >
+              Buy
+            </Button>
             <CheckoutSheet
               product={product}
               open={checkoutOpen}
