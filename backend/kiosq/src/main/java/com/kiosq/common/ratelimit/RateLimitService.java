@@ -76,7 +76,9 @@ public class RateLimitService {
                 new RateLimitRule("deliver", "POST", "/api/v1/seller/orders/{id}/deliver",
                         List.of(scoped(Scope.CLIENT_IP, props.getDeliver()))),
                 new RateLimitRule("webhook", "POST", "/api/v1/webhooks/flutterwave",
-                        List.of(scoped(Scope.CLIENT_IP, props.getWebhook()))));
+                        List.of(scoped(Scope.CLIENT_IP, props.getWebhook()))),
+                new RateLimitRule("events", "POST", "/api/v1/products/{id}/events",
+                        List.of(scoped(Scope.CLIENT_IP, props.getEvents()))));
     }
 
     private static ScopedLimit scoped(Scope scope, RateLimitProperties.Rule rule) {

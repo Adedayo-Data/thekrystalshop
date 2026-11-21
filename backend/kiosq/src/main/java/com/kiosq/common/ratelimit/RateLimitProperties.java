@@ -20,6 +20,8 @@ public class RateLimitProperties implements InitializingBean {
     private final Rule recoverOrder = new Rule(5, Duration.ofHours(1));
     private final Rule deliver = new Rule(60, Duration.ofMinutes(1));
     private final Rule webhook = new Rule(600, Duration.ofMinutes(1));
+    // Many visitors share one carrier IP, so this is generous. It only stops loops.
+    private final Rule events = new Rule(300, Duration.ofMinutes(1));
     private final LoginFailures loginFailures = new LoginFailures();
     private int maxBuckets = 10_000;
     private Duration idleEviction = Duration.ofHours(1);
@@ -37,6 +39,7 @@ public class RateLimitProperties implements InitializingBean {
         longest = checkRule("recover-order", recoverOrder, longest);
         longest = checkRule("deliver", deliver, longest);
         longest = checkRule("webhook", webhook, longest);
+        longest = checkRule("events", events, longest);
 
         if (loginFailures.max <= 0) {
             throw fail("kiosq.ratelimit.login-failures.max must be positive");
@@ -102,6 +105,10 @@ public class RateLimitProperties implements InitializingBean {
 
     public Rule getWebhook() {
         return webhook;
+    }
+
+    public Rule getEvents() {
+        return events;
     }
 
     public LoginFailures getLoginFailures() {

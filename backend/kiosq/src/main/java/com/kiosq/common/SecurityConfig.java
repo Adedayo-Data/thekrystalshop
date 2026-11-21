@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/stores/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/products/*/events").permitAll()
                 .requestMatchers("/api/v1/orders", "/api/v1/orders/**").permitAll()
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/api/v1/webhooks/flutterwave").permitAll()
