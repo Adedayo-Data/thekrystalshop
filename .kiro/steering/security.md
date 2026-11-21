@@ -73,3 +73,9 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - No password reset, refresh tokens, email verification or JWT revocation.
 - Order token recovery by phone is weaker than a one-time code. It is blocked while PAID or DISPATCHED, so a buyer who loses the token in those states can only use the receipt link.
 - Phone numbers are compared as written, so `0803...` and `+234803...` are different values.
+
+## Google sign-in (sellers only)
+- Server-side authorization code flow. No Google script loads in the browser, so the CSP does not change. The frontend only navigates to `GET /api/v1/auth/google/start`.
+- A state cookie (HttpOnly, Secure, SameSite=Lax) must match the `state` returned to the callback. Only Google accounts with a verified email are accepted. A verified email that matches an existing seller signs in to that seller.
+- The callback sends the browser to `/auth/google#code=<one-time code>` (fragment, 60 seconds, single use, held in memory). The page strips it and swaps it for the JWT with `POST /api/v1/auth/google/exchange`. The JWT is never put in a URL.
+- Google accounts have no password. Their `whatsappPhone` can be empty until they fill in the profile.

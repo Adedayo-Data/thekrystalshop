@@ -45,6 +45,13 @@ services:
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
 
+      # Google sign-in. Redirect URI: https://<backend host>/api/v1/auth/google/callback
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
       # Resend API key for the "you have a paid order" email to sellers.
       - key: RESEND_API_KEY
         sync: false
