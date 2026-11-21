@@ -3,6 +3,15 @@ import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { STICKER_LABEL, SUPPORT_EMAIL } from "../lib/config";
 
+// Drop a photo named hero.jpg, hero.png or hero.webp into src/assets/landing/ and it shows in the hero box.
+// Without one, the box shows a placeholder icon.
+const heroFiles = import.meta.glob("../assets/landing/hero.{jpg,jpeg,png,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+const HERO_IMAGE: string | undefined = Object.values(heroFiles)[0];
+
 const STEPS = [
   {
     title: "Share your product link",
@@ -73,7 +82,7 @@ export default function LandingPage() {
               Transactions protected by Kiosq
             </p>
             <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
-              Stop losing DM buyers who are scared to pay first.
+              Stop losing buyers who are scared to pay first.
             </h1>
             <p className="max-w-xl text-base text-ink-soft md:text-lg">
               Share one Kiosq link on WhatsApp, Instagram, or TikTok. Buyers pay upfront into
@@ -99,7 +108,18 @@ export default function LandingPage() {
           <div aria-hidden="true" className="dot-grid rounded-card border-2 border-ink bg-card p-5 md:p-8">
             <div className="mx-auto flex max-w-sm flex-col gap-4">
               <div className="relative flex aspect-[4/3] items-center justify-center rounded-card border-2 border-ink bg-paper">
-                <Icon name="image" className="size-10 text-hint" />
+                {HERO_IMAGE ? (
+                  <img
+                    src={HERO_IMAGE}
+                    alt=""
+                    width={800}
+                    height={600}
+                    fetchPriority="high"
+                    className="size-full rounded-[10px] object-cover"
+                  />
+                ) : (
+                  <Icon name="image" className="size-10 text-hint" />
+                )}
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-kiosq-green px-3 py-1 text-xs font-extrabold text-black">
                   <Icon name="shield" className="size-4" />
                   {STICKER_LABEL}
