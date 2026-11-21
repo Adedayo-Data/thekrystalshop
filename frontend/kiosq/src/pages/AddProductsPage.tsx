@@ -7,7 +7,6 @@ import {
   listSellerProducts,
 } from "../api/products";
 import Button from "../components/Button";
-import ComingSoon from "../components/ComingSoon";
 import ErrorState from "../components/ErrorState";
 import LoadingState from "../components/LoadingState";
 import PhotoPicker from "../components/PhotoPicker";
@@ -195,11 +194,6 @@ export default function AddProductsPage() {
               />
             ))}
           </ul>
-          <ComingSoon>
-            <Button variant="secondary" disabled>
-              Let AI haggle down to my lowest price
-            </Button>
-          </ComingSoon>
           {formError ? (
             <p role="alert" className="text-sm font-bold text-danger">
               {formError}

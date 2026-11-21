@@ -27,7 +27,8 @@ export default function EditProductPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [floorPrice, setFloorPrice] = useState("");
+  // Floor price is hidden for the beta (no haggling yet). It stays empty, so the server uses the asking price.
+  const [floorPrice] = useState("");
   const [active, setActive] = useState(true);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
@@ -38,7 +39,6 @@ export default function EditProductPage() {
     setName(p.name);
     setDescription(p.description);
     setPrice(formatNaira(p.askingPriceKobo));
-    setFloorPrice(formatNaira(p.floorPriceKobo));
     setActive(p.active);
   }, []);
 
@@ -158,6 +158,7 @@ export default function EditProductPage() {
           hint={`Most you can charge is ${formatNaira(BETA_CAP_KOBO)} during the beta.`}
           onChange={(e) => setPrice(e.target.value)}
         />
+        {/* Floor price field: hidden for the beta, to be added back with price haggling.
         <Field
           label="Lowest price you would accept (optional)"
           inputMode="decimal"
@@ -167,6 +168,7 @@ export default function EditProductPage() {
           hint="Buyers never see this. Leave it empty and it is the same as your asking price."
           onChange={(e) => setFloorPrice(e.target.value)}
         />
+        */}
         <Field
           multiline
           label="Description"

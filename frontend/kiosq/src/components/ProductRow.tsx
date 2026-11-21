@@ -1,6 +1,4 @@
 import Field from "./Field";
-import ComingSoon from "./ComingSoon";
-import Button from "./Button";
 import { formatNaira } from "../lib/money";
 import { BETA_CAP_KOBO } from "../lib/config";
 
@@ -69,11 +67,6 @@ export default function ProductRow({
         error={errors?.name}
         onChange={(e) => set("name", e.target.value)}
       />
-      <ComingSoon>
-        <Button variant="secondary" disabled>
-          Fill the name from my photo
-        </Button>
-      </ComingSoon>
       <Field
         label="Asking price (₦)"
         inputMode="decimal"
@@ -83,6 +76,7 @@ export default function ProductRow({
         hint={`Most you can charge is ${formatNaira(BETA_CAP_KOBO)} during the beta.`}
         onChange={(e) => set("price", e.target.value)}
       />
+      {/* Floor price field: hidden for the beta, to be added back with price haggling.
       <Field
         label="Lowest price you would accept (optional)"
         inputMode="decimal"
@@ -92,6 +86,7 @@ export default function ProductRow({
         hint="Buyers never see this. Leave it empty and it is the same as your asking price."
         onChange={(e) => set("floorPrice", e.target.value)}
       />
+      */}
       <Field
         multiline
         label="Description"
