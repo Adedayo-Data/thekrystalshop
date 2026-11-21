@@ -52,7 +52,7 @@ function ProfileForm({
 }) {
   const [fullName, setFullName] = useState(profile.fullName)
   const [storeName, setStoreName] = useState(profile.storeName)
-  const [whatsappPhone, setWhatsappPhone] = useState(profile.whatsappPhone)
+  const [whatsappPhone, setWhatsappPhone] = useState(profile.whatsappPhone ?? '')
   const [bankName, setBankName] = useState(profile.bankName ?? '')
   const [accountNumber, setAccountNumber] = useState(profile.accountNumber ?? '')
   const [accountName, setAccountName] = useState(profile.accountName ?? '')

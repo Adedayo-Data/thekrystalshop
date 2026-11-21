@@ -5,6 +5,7 @@ import { login } from '../api/auth'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Field from '../components/Field'
+import GoogleButton from '../components/GoogleButton'
 import Logo from '../components/Logo'
 import { messageFor } from '../lib/errors'
 import tokenStore from '../lib/tokenStore'
@@ -17,6 +18,7 @@ export default function LoginPage() {
   const [pwError, setPwError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const googleFailed = window.location.hash === '#error=google'
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -49,6 +51,13 @@ export default function LoginPage() {
         <Logo size="lg" />
       </div>
       <h1 className="text-center text-2xl font-extrabold text-ink">Log in</h1>
+      {googleFailed ? (
+        <p role="alert" className="text-center text-sm font-semibold text-danger">
+          Google sign-in did not work. Try again or use your email.
+        </p>
+      ) : null}
+      <GoogleButton />
+      <p className="text-center text-sm text-hint">or log in with your details</p>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field
           label="Email or phone number"

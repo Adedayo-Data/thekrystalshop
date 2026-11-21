@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { register } from '../api/auth'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
+import GoogleButton from '../components/GoogleButton'
 import Field from '../components/Field'
 import Logo from '../components/Logo'
 import { messageFor } from '../lib/errors'
@@ -60,6 +61,8 @@ export default function SignupPage() {
         <Logo size="lg" />
       </div>
       <h1 className="text-center text-2xl font-extrabold text-ink">Create your store</h1>
+      <GoogleButton label="Sign up with Google" />
+      <p className="text-center text-sm text-hint">or fill in your details</p>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field
           label="Full name"

@@ -10,6 +10,7 @@ import AddProductsPage from './pages/AddProductsPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPage from './pages/AdminPage'
 import EditProductPage from './pages/EditProductPage'
+import GoogleCallbackPage from './pages/GoogleCallbackPage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/auth/google" element={<GoogleCallbackPage />} />
         <Route element={<RequireSeller />}>
           <Route path="/app" element={<SellerLayout />}>
             <Route index element={<SellerDashboardPage />} />

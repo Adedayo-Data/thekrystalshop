@@ -45,7 +45,8 @@ export interface SellerProfile {
   email: string
   fullName: string
   storeName: string
-  whatsappPhone: string
+  /** Null for a seller who signed up with Google and has not added a number yet. */
+  whatsappPhone: string | null
   bankName: string | null
   accountNumber: string | null
   accountName: string | null

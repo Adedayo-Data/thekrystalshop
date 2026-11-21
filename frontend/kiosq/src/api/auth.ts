@@ -15,3 +15,7 @@ export const login = (body: LoginRequest) =>
 
 export const adminLogin = (body: AdminLoginRequest) =>
   request<AdminAuthResponse>('/auth/admin/login', { method: 'POST', body })
+
+/** Swaps the one-time code from the Google callback for a Kiosq login. */
+export const googleExchange = (code: string) =>
+  request<SellerAuthResponse>('/auth/google/exchange', { method: 'POST', body: { code } })
