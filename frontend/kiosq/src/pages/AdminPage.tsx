@@ -13,7 +13,7 @@ import { deliveryUrl } from '../lib/cloudinary'
 import { messageFor } from '../lib/errors'
 import { formatNaira } from '../lib/money'
 import tokenStore from '../lib/tokenStore'
-import { useAsync } from '../lib/useAsync'
+import { usePolledAsync } from '../lib/usePolledAsync'
 import type { DisputeView, PayoutQueueItem } from '../types/api'
 
 const shortId = (id: string) => id.slice(0, 8).toUpperCase()
@@ -43,8 +43,8 @@ type Pending =
 
 export default function AdminPage() {
   const navigate = useNavigate()
-  const payouts = useAsync(() => listPayouts(), [])
-  const disputes = useAsync(() => listDisputes(), [])
+  const payouts = usePolledAsync(() => listPayouts())
+  const disputes = usePolledAsync(() => listDisputes())
   const [refs, setRefs] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState<Pending | null>(null)

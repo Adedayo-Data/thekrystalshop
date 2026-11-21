@@ -2,14 +2,13 @@ import { Link } from 'react-router'
 import { getDashboard, getProfile, listOrders } from '../api/seller'
 import { listSellerProducts } from '../api/products'
 import Card from '../components/Card'
-import ComingSoon from '../components/ComingSoon'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import Icon from '../components/Icon'
 import LoadingState from '../components/LoadingState'
 import ProductImage from '../components/ProductImage'
 import StatusBadge from '../components/StatusBadge'
-import { useAsync } from '../lib/useAsync'
+import { usePolledAsync } from '../lib/usePolledAsync'
 import { formatNaira } from '../lib/money'
 
 const LATEST_COUNT = 4
@@ -28,12 +27,11 @@ function NumberCard({ label, value }: { label: string; value: string }) {
 }
 
 export default function SellerDashboardPage() {
-  const { state, reload } = useAsync(
+  const { state, reload } = usePolledAsync(
     () =>
       Promise.all([getDashboard(), getProfile(), listSellerProducts(), listOrders()]).then(
         ([dashboard, profile, products, orders]) => ({ dashboard, profile, products, orders }),
       ),
-    [],
   )
 
   if (state.status === 'loading') return <LoadingState message="Loading your dashboard" />
@@ -46,8 +44,33 @@ export default function SellerDashboardPage() {
   const latestOrders = newestFirst(orders)
 
   return (
-    <div className="flex flex-col gap-5 p-4">
-      <h1 className="text-2xl font-extrabold text-ink">Hello, {profile.storeName}</h1>
+    <div className="flex flex-col gap-5">
+      <h1 className="text-2xl font-extrabold text-ink md:text-3xl">Hello, {profile.storeName}</h1>
+      {dashboard.paidOrderCount > 0 ? (
+        <Link
+          to="/app/orders"
+          role="status"
+          className="flex items-center gap-3 rounded-card border-2 border-ink bg-kiosq-green p-4 text-black hard-offset"
+        >
+          <Icon name="check" className="shrink-0" />
+          <span className="flex flex-col">
+            <span className="text-lg font-extrabold">Paid order ready to ship</span>
+            <span className="text-sm font-semibold">
+              {dashboard.paidOrderCount === 1
+                ? 'A buyer has paid. The money is held in escrow. Tap to see the order.'
+                : `${dashboard.paidOrderCount} buyers have paid. The money is held in escrow. Tap to see the orders.`}
+            </span>
+          </span>
+        </Link>
+      ) : null}
+      <Card className="flex flex-col gap-2 border-trust bg-trust-wash">
+        <p className="flex items-center gap-2 font-bold text-trust">
+          <Icon name="shield" />
+          Your store page
+        </p>
+        <p className="break-all text-sm text-ink">{`${window.location.origin}/s/${profile.id}`}</p>
+        <p className="text-sm text-ink-soft">Share this link so buyers can see all your products.</p>
+      </Card>
 
       {showBankReminder ? (
         <div
@@ -64,7 +87,7 @@ export default function SellerDashboardPage() {
         </div>
       ) : null}
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <NumberCard label="In escrow" value={formatNaira(dashboard.lockedInEscrowKobo)} />
         <NumberCard label="Waiting for payout" value={formatNaira(dashboard.availablePayoutKobo)} />
         <NumberCard label="Orders waiting for a PIN" value={String(dashboard.awaitingPinCount)} />
@@ -85,7 +108,7 @@ export default function SellerDashboardPage() {
             action={{ label: 'Add products', to: '/app/products/new' }}
           />
         ) : (
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {latestProducts.map((p) => (
               <li key={p.id}>
                 <Link to={`/app/products/${p.id}`} className="flex flex-col gap-1">
@@ -129,38 +152,6 @@ export default function SellerDashboardPage() {
         )}
       </section>
 
-      <section aria-label="Coming soon" className="flex flex-col gap-4">
-        <ComingSoon sample>
-          <Card>
-            <p className="text-base font-bold text-ink">Views and offers</p>
-            <p className="text-sm text-ink-soft">See how many people look at your products.</p>
-          </Card>
-        </ComingSoon>
-        <ComingSoon sample>
-          <Card>
-            <p className="text-base font-bold text-ink">Growth chart</p>
-            <div className="mt-2 h-16 rounded-card border-2 border-dashed border-ink" />
-          </Card>
-        </ComingSoon>
-        <ComingSoon>
-          <Card>
-            <p className="text-base font-bold text-ink">AI assistant</p>
-            <p className="text-sm text-ink-soft">Let AI haggle for you within your floor price.</p>
-          </Card>
-        </ComingSoon>
-        <ComingSoon>
-          <Card>
-            <p className="text-base font-bold text-ink">Share entire catalog</p>
-            <p className="text-sm text-ink-soft">One link for all your products.</p>
-          </Card>
-        </ComingSoon>
-        <ComingSoon>
-          <Card>
-            <p className="text-base font-bold text-ink">Chat with an escrow officer</p>
-            <p className="text-sm text-ink-soft">Get help with an order from our team.</p>
-          </Card>
-        </ComingSoon>
-      </section>
     </div>
   )
 }

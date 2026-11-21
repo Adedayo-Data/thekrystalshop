@@ -7,7 +7,7 @@ import LoadingState from "../components/LoadingState";
 import StatusBadge from "../components/StatusBadge";
 import { deliveryUrl } from "../lib/cloudinary";
 import { formatNaira } from "../lib/money";
-import { useAsync } from "../lib/useAsync";
+import { usePolledAsync } from "../lib/usePolledAsync";
 import type { OrderState, SellerOrderSummary } from "../types/api";
 
 type Filter = { key: string; label: string; states: OrderState[] | null };
@@ -71,7 +71,7 @@ function OrderRow({ order }: { order: SellerOrderSummary }) {
 }
 
 export default function SellerOrdersPage() {
-  const { state, reload } = useAsync(() => listOrders(), []);
+  const { state, reload } = usePolledAsync(() => listOrders());
   const [filterKey, setFilterKey] = useState("all");
 
   return (

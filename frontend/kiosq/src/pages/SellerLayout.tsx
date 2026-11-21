@@ -18,7 +18,7 @@ export default function SellerLayout() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col bg-paper">
       <AppHeader
         storeName={state.status === 'ready' ? state.data.storeName : undefined}
         action={
@@ -32,10 +32,17 @@ export default function SellerLayout() {
           Your login expires soon. Log in again to keep working.
         </p>
       ) : null}
-      <main className="flex-1 px-4 py-4">
-        <Outlet />
-      </main>
-      <SellerTabs />
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row md:gap-8 md:px-8 md:py-6">
+        <div className="hidden md:block">
+          <SellerTabs />
+        </div>
+        <main className="min-w-0 flex-1 px-4 py-4 md:px-0 md:py-0">
+          <Outlet />
+        </main>
+      </div>
+      <div className="md:hidden">
+        <SellerTabs />
+      </div>
     </div>
   )
 }
