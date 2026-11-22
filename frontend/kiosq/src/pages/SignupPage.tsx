@@ -48,9 +48,13 @@ export default function SignupPage() {
       tokenStore.setSeller(res.token)
       navigate('/app')
     } catch (err) {
-      setFormError(
-        err instanceof ApiError ? messageFor(err) : 'Something went wrong on our side. Try again.',
-      )
+      const message =
+        err instanceof ApiError ? messageFor(err) : 'Something went wrong on our side. Try again.'
+      if (err instanceof ApiError && /store ?name/i.test(err.message)) {
+        setErrors({ storeName: message })
+      } else {
+        setFormError(message)
+      }
       setLoading(false)
     }
   }
@@ -74,6 +78,7 @@ export default function SignupPage() {
         />
         <Field
           label="Store name"
+          hint="Your store link comes from this name, for example usekiosq.shop/s/your-store-name"
           value={storeName}
           maxLength={100}
           error={errors.storeName}

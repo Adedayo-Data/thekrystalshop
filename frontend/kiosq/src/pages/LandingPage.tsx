@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
-import { STICKER_LABEL, SUPPORT_EMAIL } from "../lib/config";
+import { SUPPORT_EMAIL, WATERMARK_LABEL } from "../lib/config";
 
 // Drop a photo named hero.jpg, hero.png or hero.webp into src/assets/landing/ and it shows in the hero box.
 // Without one, the box shows a placeholder icon.
@@ -15,7 +15,7 @@ const HERO_IMAGE: string | undefined = Object.values(heroFiles)[0];
 const STEPS = [
   {
     title: "Share your product link",
-    body: `Add your item with a photo and price. Kiosq stamps "${STICKER_LABEL}" on your photo so buyers know your deal is safe.`,
+    body: `Add your item with a photo and price. Kiosq stamps a "${WATERMARK_LABEL}" badge with your store link on your photos so buyers know your deal is safe.`,
   },
   {
     title: "Buyer pays upfront",
@@ -123,7 +123,7 @@ export default function LandingPage() {
                 )}
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-kiosq-green px-3 py-1 text-xs font-extrabold text-black">
                   <Icon name="shield" className="size-4" />
-                  {STICKER_LABEL}
+                  {WATERMARK_LABEL}
                 </span>
               </div>
               <div className="flex items-center gap-3 rounded-card border-2 border-trust bg-trust-wash p-3 text-trust">

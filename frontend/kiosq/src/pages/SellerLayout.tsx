@@ -36,12 +36,12 @@ export default function SellerLayout() {
         <div className="hidden md:block">
           <SellerTabs />
         </div>
-        <main className="min-w-0 flex-1 px-4 py-4 md:px-0 md:py-0">
+        <main className="min-w-0 flex-1 px-4 pb-24 pt-4 md:px-0 md:pb-6 md:pt-0">
           <Outlet />
         </main>
       </div>
       <div className="md:hidden">
-        <SellerTabs />
+        <SellerTabs mobileBar />
       </div>
     </div>
   )

@@ -34,6 +34,7 @@ const FIELD_NAMES: FieldName[] = [
 
 /** The API names the offending field inside its validation message. */
 function fieldForMessage(message: string): FieldName | null {
+  if (/store name/i.test(message)) return 'storeName'
   return FIELD_NAMES.find((name) => message.includes(name)) ?? null
 }
 
@@ -146,6 +147,7 @@ function ProfileForm({
         />
         <Field
           label="Store name"
+          hint="Your store link comes from this name. If you change it, the old store link stops working."
           value={storeName}
           onChange={(e) => setStoreName(e.target.value)}
           error={errors.storeName}

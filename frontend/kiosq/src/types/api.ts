@@ -47,6 +47,8 @@ export interface SellerProfile {
   storeName: string
   /** Null for a seller who signed up with Google and has not added a number yet. */
   whatsappPhone: string | null
+  /** Readable store link name, for example hydraglow-essentials. */
+  storeSlug: string | null
   bankName: string | null
   accountNumber: string | null
   accountName: string | null
@@ -113,6 +115,7 @@ export interface PublicProductView {
 /** GET /api/v1/stores/{sellerId}. A seller's public page: active products only, no floor price. */
 export interface StorefrontView {
   storeName: string
+  storeSlug: string
   products: PublicProductView[]
 }
 

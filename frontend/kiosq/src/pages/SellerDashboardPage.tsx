@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
+import Button from '../components/Button'
+import { SITE_HOST } from '../lib/config'
 import { getDashboard, getProfile, listOrders } from '../api/seller'
 import { listSellerProducts } from '../api/products'
 import Card from '../components/Card'
@@ -12,6 +15,36 @@ import { usePolledAsync } from '../lib/usePolledAsync'
 import { formatNaira } from '../lib/money'
 
 const LATEST_COUNT = 4
+
+/** The seller's store name and shareable link. The greeting above it still uses their own name. */
+function StoreCard({ storeName, storeSlug }: { storeName: string; storeSlug: string }) {
+  const [copied, setCopied] = useState(false)
+  const shown = `${SITE_HOST}/s/${storeSlug}`
+  const link = `${window.location.origin}/s/${storeSlug}`
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <Card className="flex flex-col gap-2 border-trust bg-trust-wash">
+      <p className="flex items-center gap-2 font-bold text-trust">
+        <Icon name="shield" />
+        {storeName}
+      </p>
+      <p className="break-all text-sm font-semibold text-ink">{shown}</p>
+      <p className="text-sm text-ink-soft">Share this link so buyers can see all your products.</p>
+      <Button variant="secondary" onClick={copy} className="self-start">
+        <Icon name={copied ? 'check' : 'copy'} />
+        {copied ? 'Copied!' : 'Copy store link'}
+      </Button>
+    </Card>
+  )
+}
 
 function newestFirst<T extends { createdAt: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, LATEST_COUNT)
@@ -45,7 +78,7 @@ export default function SellerDashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-extrabold text-ink md:text-3xl">Hello, {profile.storeName}</h1>
+      <h1 className="text-2xl font-extrabold text-ink md:text-3xl">Hi, {profile.fullName}</h1>
       {dashboard.paidOrderCount > 0 ? (
         <Link
           to="/app/orders"
@@ -63,14 +96,7 @@ export default function SellerDashboardPage() {
           </span>
         </Link>
       ) : null}
-      <Card className="flex flex-col gap-2 border-trust bg-trust-wash">
-        <p className="flex items-center gap-2 font-bold text-trust">
-          <Icon name="shield" />
-          Your store page
-        </p>
-        <p className="break-all text-sm text-ink">{`${window.location.origin}/s/${profile.id}`}</p>
-        <p className="text-sm text-ink-soft">Share this link so buyers can see all your products.</p>
-      </Card>
+      <StoreCard storeName={profile.storeName} storeSlug={profile.storeSlug ?? profile.id} />
 
       {showBankReminder ? (
         <div
@@ -111,7 +137,7 @@ export default function SellerDashboardPage() {
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {latestProducts.map((p) => (
               <li key={p.id}>
-                <Link to={`/app/products/${p.id}`} className="flex flex-col gap-1">
+                <Link to={`/p/${p.id}`} className="flex flex-col gap-1">
                   <ProductImage url={p.imageUrl} alt={p.name} width={180} />
                   <span className="truncate text-base font-bold text-ink">{p.name}</span>
                   <span className="text-sm font-semibold text-ink-soft">

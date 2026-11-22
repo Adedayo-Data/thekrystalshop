@@ -90,7 +90,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/p/:productId" element={<ProductPage />} />
-        <Route path="/s/:sellerId" element={<StorefrontPage />} />
+        <Route path="/s/:storeSlug" element={<StorefrontPage />} />
         <Route path="/orders/:orderId" element={<OrderPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>

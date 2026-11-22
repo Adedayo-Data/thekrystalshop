@@ -12,8 +12,8 @@ import { useAsync } from '../lib/useAsync'
 
 /** Public seller page. No login. Shows active products only. */
 export default function StorefrontPage() {
-  const { sellerId = '' } = useParams()
-  const { state, reload } = useAsync(() => getStorefront(sellerId), [sellerId])
+  const { storeSlug = '' } = useParams()
+  const { state, reload } = useAsync(() => getStorefront(storeSlug), [storeSlug])
 
   let body
   if (state.status === 'loading') {
