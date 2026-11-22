@@ -125,6 +125,15 @@ function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      {!profile.whatsappPhone ? (
+        <p
+          role="status"
+          className="rounded-card border-2 border-trust bg-trust-wash p-4 text-base font-semibold text-trust"
+        >
+          Welcome to Kiosq! Name your store and add your WhatsApp number. Your store link comes from
+          your store name, so choose it before you share your first link.
+        </p>
+      ) : null}
       {needsBankReminder && bankEmpty ? (
         <div
           role="alert"
