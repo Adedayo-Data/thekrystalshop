@@ -107,6 +107,7 @@ export default function CheckoutSheet({ product, open, onClose }: CheckoutSheetP
           <Field label="Your name" value={name} error={errors.name} autoComplete="name" maxLength={100}
             onChange={(e) => setName(e.target.value)} />
           <Field label="Phone number" type="tel" inputMode="tel" value={phone} error={errors.phone}
+            hint="Kiosq will never call, text, or WhatsApp you to ask for your 4-digit delivery PIN or bank details."
             autoComplete="tel" maxLength={16} onChange={(e) => setPhone(e.target.value)} />
           <Field label="Delivery address" multiline value={address} error={errors.address}
             autoComplete="street-address" maxLength={300} onChange={(e) => setAddress(e.target.value)} />

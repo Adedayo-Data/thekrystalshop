@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buildReceiptLink } from "../lib/orderToken";
 import { tokenStore } from "../lib/tokenStore";
 import Button from "./Button";
@@ -13,6 +13,9 @@ type ReceiptLinkCardProps = {
 
 export default function ReceiptLinkCard({ orderId, strong = false }: ReceiptLinkCardProps) {
   const [notice, setNotice] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   const getLink = (): string | null => {
     const token = tokenStore.getOrder(orderId);
@@ -28,6 +31,9 @@ export default function ReceiptLinkCard({ orderId, strong = false }: ReceiptLink
     try {
       await navigator.clipboard.writeText(link);
       setNotice("Link copied. Paste it somewhere only you can see.");
+      setCopied(true);
+      window.clearTimeout(resetTimer.current);
+      resetTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setNotice("Could not copy. Try Share to myself instead.");
     }
@@ -70,8 +76,8 @@ export default function ReceiptLinkCard({ orderId, strong = false }: ReceiptLink
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={copy}>
-          <Icon name="copy" />
-          Copy
+          <Icon name={copied ? "check" : "copy"} />
+          {copied ? "Copied!" : "Copy"}
         </Button>
         <Button variant="whatsapp" onClick={share}>
           Share to myself

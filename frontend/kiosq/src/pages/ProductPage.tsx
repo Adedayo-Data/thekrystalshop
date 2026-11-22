@@ -13,7 +13,7 @@ import LoadingState from '../components/LoadingState'
 import Logo from '../components/Logo'
 import ProductImage from '../components/ProductImage'
 import ShareSheet from '../components/ShareSheet'
-import { SUPPORT_EMAIL } from '../lib/config'
+import { SITE_HOST, SUPPORT_EMAIL } from '../lib/config'
 import { formatNaira } from '../lib/money'
 import { trackEvent } from '../lib/tracking'
 import { tokenStore } from '../lib/tokenStore'
@@ -97,6 +97,16 @@ export default function ProductPage() {
           </p>
           <p className="text-base text-ink-soft">
             After delivery you have 24 hours to check your item and report any problem.
+          </p>
+          <p
+            role="note"
+            className="flex items-start gap-2 rounded-input border-2 border-warn bg-warn-wash p-3 text-sm font-semibold text-ink"
+          >
+            <Icon name="warning" className="mt-0.5 shrink-0 text-warn" />
+            <span>
+              Before you pay, check the bar at the top of your browser and make sure it says {SITE_HOST}.
+              Kiosq will never ask you to pay on any other website.
+            </span>
           </p>
         </Card>
 
