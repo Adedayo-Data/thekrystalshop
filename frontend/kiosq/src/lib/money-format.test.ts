@@ -26,6 +26,8 @@ describe('formatNaira', () => {
   it('formats known examples', () => {
     expect(formatNaira(0)).toBe('₦0')
     expect(formatNaira(2_800_000)).toBe('₦28,000')
+    expect(formatNaira(768_800)).toBe('₦7,688')
+    expect(formatNaira(18_800)).toBe('₦188')
     expect(formatNaira(2_800_050)).toBe('₦28,000.50')
     expect(formatNaira(5)).toBe('₦0.05')
   })

@@ -12,6 +12,7 @@ import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 import net.jqwik.api.Tuple;
+import org.junit.jupiter.api.Test;
 
 class FeeCalculatorPropertyTest {
 
@@ -47,12 +48,22 @@ class FeeCalculatorPropertyTest {
         return calc.max(BigInteger.valueOf(min));
     }
 
+    /** The buyer fee is raised to the next 100 kobo when above 0. */
+    private static BigInteger expectedBuyerFee(long price, int bps, long min) {
+        BigInteger raw = expectedFee(price, bps, min);
+        if (raw.signum() == 0) {
+            return raw;
+        }
+        BigInteger hundred = BigInteger.valueOf(100);
+        return raw.add(BigInteger.valueOf(99)).divide(hundred).multiply(hundred);
+    }
+
     // Feature: order-lifecycle-escrow, Property 3: Fee calculation is exact, bounded and reconciles
     // **Validates: Requirements 2.3, 4.10, 12.10, 14.3, 14.4, 14.5, 14.6, 14.9, 16.1, 16.9**
     @Property(tries = 1000)
     void feeCalculationIsExactBoundedAndReconciles(@ForAll("prices") long price, @ForAll("configs") FeeConfig cfg) {
         BigInteger p = BigInteger.valueOf(price);
-        BigInteger buyer = expectedFee(price, cfg.buyerFeeBps(), cfg.minFeeKobo());
+        BigInteger buyer = expectedBuyerFee(price, cfg.buyerFeeBps(), cfg.minFeeKobo());
         BigInteger seller = expectedFee(price, cfg.sellerFeeBps(), cfg.minFeeKobo());
         boolean shouldReject = seller.compareTo(p) > 0 || p.add(buyer).compareTo(LONG_MAX) > 0;
 
@@ -76,8 +87,33 @@ class FeeCalculatorPropertyTest {
         if (cfg.buyerFeeBps() == 0) {
             assertThat(f.buyerFee()).isZero();
         }
+        if (f.buyerFee() > 0) {
+            assertThat(f.buyerFee() % 100).isZero();
+            assertThat(f.total() % 100).isEqualTo(price % 100);
+        }
         if (cfg.sellerFeeBps() == 0) {
             assertThat(f.sellerFee()).isZero();
         }
+    }
+
+    @Test
+    void sevenThousandFiveHundredNairaAtTwoAndAHalfPercentRoundsUpToWholeNaira() {
+        Fees f = FeeCalculator.calculate(750_000L, new FeeConfig(250, 0, 10_000L));
+        assertThat(f.buyerFee()).isEqualTo(18_800L);
+        assertThat(f.total()).isEqualTo(768_800L);
+        assertThat(f.payout()).isEqualTo(750_000L);
+    }
+
+    @Test
+    void minimumFeeStillApplies() {
+        Fees f = FeeCalculator.calculate(100_000L, new FeeConfig(250, 0, 10_000L));
+        assertThat(f.buyerFee()).isEqualTo(10_000L);
+        assertThat(f.total()).isEqualTo(110_000L);
+    }
+
+    @Test
+    void exactWholeNairaFeeIsNotRaised() {
+        Fees f = FeeCalculator.calculate(5_000_000L, new FeeConfig(250, 0, 10_000L));
+        assertThat(f.buyerFee()).isEqualTo(125_000L);
     }
 }
