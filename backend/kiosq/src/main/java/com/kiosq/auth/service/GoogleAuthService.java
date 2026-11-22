@@ -108,7 +108,8 @@ public class GoogleAuthService {
         if (email == null || !info.path("email_verified").asBoolean(false)) {
             throw new ApiException(ErrorCode.UNAUTHORIZED, "Google sign-in failed.");
         }
-        Seller seller = sellers.findByEmailLower(email).orElseGet(() -> create(email, info.path("name").asText("")));
+        Seller seller = sellers.findByEmailLower(email).orElseGet(() ->
+                create(email, info.path("name").asText(""), info.path("given_name").asText("")));
         return issueCode(seller.getId());
     }
 
@@ -123,17 +124,26 @@ public class GoogleAuthService {
         return SellerAuthResponse.of(jwt.issue(seller.getId(), JwtIssuer.Role.SELLER), SellerProfile.from(seller));
     }
 
-    private Seller create(String email, String googleName) {
-        String name = googleName.strip();
-        if (name.isEmpty()) {
-            name = email.substring(0, email.indexOf('@'));
+    /**
+     * The seller's own name is the Google name. The store name is a placeholder, "{first name} Kiosq", so a personal
+     * full name is not put on a public store page. The seller is asked to choose the real one on the profile page.
+     */
+    private Seller create(String email, String googleName, String givenName) {
+        String fullName = googleName.strip();
+        if (fullName.isEmpty()) {
+            fullName = email.substring(0, email.indexOf('@'));
         }
-        if (name.length() > NAME_MAX) {
-            name = name.substring(0, NAME_MAX);
+        if (fullName.length() > NAME_MAX) {
+            fullName = fullName.substring(0, NAME_MAX);
+        }
+        String first = givenName.strip();
+        String storeName = first.isEmpty() ? "My Kiosq" : first + " Kiosq";
+        if (storeName.length() > NAME_MAX) {
+            storeName = storeName.substring(0, NAME_MAX);
         }
         // No password exists for this account. The random hash can never match a typed password.
         String unusable = encoder.encode(UUID.randomUUID() + UUID.randomUUID().toString());
-        return accounts.createWithAutoSlug(name, name, email, null, unusable);
+        return accounts.createWithAutoSlug(fullName, storeName, email, null, unusable);
     }
 
     private String issueCode(UUID sellerId) {
