@@ -88,7 +88,8 @@ export default function LandingPage() {
               Share one Kiosq link on WhatsApp, Instagram, or TikTok. Buyers pay upfront into
               escrow, so you ship knowing the money is already there. You get paid once the buyer
               confirms the item is genuine, or automatically after 24 hours if they say nothing.
-              ₦0 fees during beta.
+              Free to set up and share. You keep 100% of your sale price—buyers are protected by escrow
+              until delivery.
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link

@@ -103,6 +103,10 @@ export interface PublicProductView {
   description: string | null
   imageUrl: string
   priceKobo: number
+  /** Buyer Protection fee, worked out by the server. */
+  buyerFeeKobo: number
+  /** What the buyer pays: price plus fee. */
+  totalKobo: number
   sellerStoreName?: string
 }
 

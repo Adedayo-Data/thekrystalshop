@@ -34,7 +34,7 @@ export default function TermsPage() {
         <Bullets
           items={[
             'The buyer opens the seller\u2019s product link, enters their name, phone number and delivery address, and pays through Flutterwave. Buyers do not need an account.',
-            'The price is always the seller\u2019s asking price on Kiosq. Orders are capped at ₦50,000 during the beta.',
+            'The item price is always the seller\u2019s asking price on Kiosq, plus the Buyer Protection fee for the buyer. Item prices are capped at ₦50,000 during the beta.',
             'After payment, the buyer sees a secret 4-digit delivery PIN. The seller ships the item and marks it dispatched.',
             'When the item arrives, the buyer gives the PIN to the delivery person, and the seller enters it in Kiosq. The order is then marked delivered.',
             'The buyer then has 24 hours to inspect the item and report a problem. If there is no report, the money becomes ready for payout to the seller.',
@@ -58,11 +58,14 @@ export default function TermsPage() {
       </Section>
 
       <Section title="5. Fees">
-        <p>
-          There are no Kiosq fees during the beta. Fees may be added later. If they are, they will be shown to
-          buyers before they pay and to sellers before they list. Flutterwave may charge its own payment fees under
-          its own terms.
-        </p>
+        <Bullets
+          items={[
+            'Sellers pay nothing to set up a store or share links. A seller receives 100% of the sale price they set.',
+            'Buyers pay a Buyer Protection fee on top of the item price. It pays for holding the payment in escrow. The fee and the total are shown on the product page and at checkout before the buyer pays.',
+            'Fees may change. A change applies to new orders only, and the amount is always shown before payment.',
+            'Flutterwave may also charge its own payment fees under its own terms.',
+          ]}
+        />
       </Section>
 
       <Section title="6. Problems and disputes">

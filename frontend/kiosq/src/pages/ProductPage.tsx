@@ -8,6 +8,7 @@ import CheckoutSheet from '../components/CheckoutSheet'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import Icon from '../components/Icon'
+import MoneyLines from '../components/MoneyLines'
 import LoadingState from '../components/LoadingState'
 import Logo from '../components/Logo'
 import ProductImage from '../components/ProductImage'
@@ -75,6 +76,14 @@ export default function ProductPage() {
         {product.description ? (
           <p className="whitespace-pre-line text-base text-ink">{product.description}</p>
         ) : null}
+
+        <Card>
+          <MoneyLines
+            itemPriceKobo={product.priceKobo}
+            buyerFeeKobo={product.buyerFeeKobo}
+            totalKobo={product.totalKobo}
+          />
+        </Card>
 
         <Card className="flex flex-col gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold text-trust">

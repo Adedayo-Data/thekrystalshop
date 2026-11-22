@@ -99,9 +99,11 @@ export default function CheckoutSheet({ product, open, onClose }: CheckoutSheetP
           <p className="text-base font-semibold">
             {product.name}: {formatNaira(product.priceKobo)}
           </p>
-          <p className="text-sm text-ink-soft">
-            The Kiosq fee and your total appear before you pay.
-          </p>
+          <MoneyLines
+            itemPriceKobo={product.priceKobo}
+            buyerFeeKobo={product.buyerFeeKobo}
+            totalKobo={product.totalKobo}
+          />
           <Field label="Your name" value={name} error={errors.name} autoComplete="name" maxLength={100}
             onChange={(e) => setName(e.target.value)} />
           <Field label="Phone number" type="tel" inputMode="tel" value={phone} error={errors.phone}
