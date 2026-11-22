@@ -3,6 +3,10 @@ export const BETA_CAP_KOBO = 5_000_000
 
 /** The only place the sticker text is written. */
 export const STICKER_LABEL = 'Transactions protected by Kiosq'
+/** Label on the badge drawn onto shared pictures. */
+export const WATERMARK_LABEL = 'Protected by Kiosq'
+/** The public host shown in the badge and in warnings. Real links use the page origin. */
+export const SITE_HOST = 'usekiosq.shop'
 /** Where buyers and sellers write for help. */
 export const SUPPORT_EMAIL = 'support@usekiosq.shop'
 

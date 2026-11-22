@@ -1,7 +1,7 @@
 import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
-import { STICKER_LABEL } from './config'
-import { productLink, shareImageWithCaption, shareProduct } from './share'
+import { productLink, renderSticker, shareFilesWithCaption, shareProduct } from './share'
+import { drawWatermark } from './watermark'
 import type { ShareOutcome } from './share'
 
 export type Rect = { x: number; y: number; w: number; h: number }
@@ -78,26 +78,8 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, r: Rect
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, r.x, r.y, r.w, r.h)
 }
 
-function drawSticker(ctx: CanvasRenderingContext2D, size: number): void {
-  const fontSize = Math.max(14, Math.round(size * 0.04))
-  ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`
-  ctx.textBaseline = 'middle'
-  const padX = fontSize * 0.9
-  const pillH = fontSize * 2.1
-  const pillW = ctx.measureText(STICKER_LABEL).width + padX * 2
-  const margin = Math.round(size * 0.03)
-  const x = size - pillW - margin
-  const y = size - pillH - margin
-  ctx.fillStyle = '#0A0A0A'
-  ctx.beginPath()
-  ctx.roundRect(x, y, pillW, pillH, pillH / 2)
-  ctx.fill()
-  ctx.fillStyle = '#FFFFFF'
-  ctx.fillText(STICKER_LABEL, x + padX, y + pillH / 2)
-}
-
 /** Draws 2 to 4 distinct photos as a collage with one sticker. JPEG under 1 MB. */
-export async function renderCollage(urls: string[]): Promise<Blob> {
+export async function renderCollage(urls: string[], storeSlug?: string | null): Promise<Blob> {
   const unique = Array.from(new Set(urls)).slice(0, COLLAGE_MAX)
   if (unique.length < 2) throw new Error('A collage needs 2 to 4 different photos')
   const count = unique.length as 2 | 3 | 4
@@ -116,7 +98,7 @@ export async function renderCollage(urls: string[]): Promise<Blob> {
     ctx.fillRect(0, 0, size, size)
     const rects = layoutFor(count, size)
     images.forEach((img, i) => drawCover(ctx, img, rects[i]))
-    drawSticker(ctx, size)
+    drawWatermark(ctx, size, size, storeSlug)
     for (const q of QUALITIES) {
       last = await toBlob(canvas, q)
       if (last.size < MAX_BYTES) return last
@@ -127,28 +109,36 @@ export async function renderCollage(urls: string[]): Promise<Blob> {
 }
 
 /**
- * General caption for 2 to 4 products. With a seller id it links to the seller's Kiosq page, where buyers see all
- * products. Without one it lists the direct product links. Never uses the floor price.
+ * General caption for 2 to 4 products. It links to the seller's store page, where buyers see all products. The
+ * reference is the readable store slug, or the seller id when no slug is known. Never uses the floor price.
  */
-export function buildBulkCaption(
-  products: SellerProduct[],
-  origin: string,
-  sellerId?: string,
-): string {
-  if (sellerId) {
-    return `See all my products and pay safe on Kiosq: ${origin}/s/${sellerId}`
+export function buildBulkCaption(products: SellerProduct[], origin: string, storeRef?: string | null): string {
+  if (storeRef) {
+    return `See all my products and pay safe on Kiosq: ${origin}/s/${storeRef}`
   }
   return `Order now as seen:\n${products.map((p) => productLink(origin, p.id)).join('\n')}`
 }
 
-/** Shares 1 product as a single share, or 2 to 4 as a collage with the general caption. */
+/**
+ * Shares 1 product as a single watermarked picture, or 2 to 4 as the collage first, then each product's own
+ * watermarked picture, in one share so they arrive in that order in WhatsApp.
+ */
 export async function shareCollage(
   products: SellerProduct[],
   caption?: string,
+  storeSlug?: string | null,
 ): Promise<ShareOutcome> {
-  if (products.length === 1) return shareProduct(products[0])
+  if (products.length === 1) return shareProduct(products[0], caption, storeSlug)
   const chosen = products.slice(0, COLLAGE_MAX)
-  const text = caption ?? buildBulkCaption(chosen, window.location.origin)
-  const image = await renderCollage(chosen.map((p) => p.imageUrl)).catch(() => null)
-  return shareImageWithCaption(image, 'kiosq-collage.jpg', text)
+  const text = caption ?? buildBulkCaption(chosen, window.location.origin, storeSlug)
+  const [collage, ...singles] = await Promise.all([
+    renderCollage(chosen.map((p) => p.imageUrl), storeSlug).catch(() => null),
+    ...chosen.map((p) => renderSticker(p.imageUrl, storeSlug).catch(() => null)),
+  ])
+  const files: { blob: Blob; filename: string }[] = []
+  if (collage) files.push({ blob: collage, filename: 'kiosq-collage.jpg' })
+  singles.forEach((blob, i) => {
+    if (blob) files.push({ blob, filename: `kiosq-${chosen[i].id}.jpg` })
+  })
+  return shareFilesWithCaption(files, text)
 }

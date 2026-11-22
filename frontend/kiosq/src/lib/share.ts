@@ -1,8 +1,8 @@
 import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
-import { STICKER_LABEL } from './config'
+import { drawWatermark } from './watermark'
 
-export type ShareOutcome = 'shared' | 'fallback-opened' | 'caption-only' | 'cancelled'
+export type ShareOutcome = 'shared' | 'partial' | 'fallback-opened' | 'caption-only' | 'cancelled'
 
 /** Only these fields may reach a caption or sticker. The floor price is never copied. */
 export type ShareableProduct = {
@@ -34,8 +34,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   })
 }
 
-/** Draws the product photo with the STICKER_LABEL pill bottom-right. Exports JPEG at 0.85. */
-export async function renderSticker(imageUrl: string): Promise<Blob> {
+/** Draws the product photo with the Protected by Kiosq badge bottom-right. Exports JPEG at 0.85. */
+export async function renderSticker(imageUrl: string, storeSlug?: string | null): Promise<Blob> {
   const img = await loadImage(deliveryUrl(imageUrl, 1200))
   const width = img.naturalWidth
   const height = img.naturalHeight
@@ -46,23 +46,7 @@ export async function renderSticker(imageUrl: string): Promise<Blob> {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas is not available')
   ctx.drawImage(img, 0, 0, width, height)
-
-  const fontSize = Math.max(14, Math.round(width * 0.04))
-  ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`
-  ctx.textBaseline = 'middle'
-  const padX = fontSize * 0.9
-  const pillH = fontSize * 2.1
-  const pillW = ctx.measureText(STICKER_LABEL).width + padX * 2
-  const margin = Math.round(width * 0.03)
-  const x = width - pillW - margin
-  const y = height - pillH - margin
-  ctx.fillStyle = '#0A0A0A'
-  ctx.beginPath()
-  ctx.roundRect(x, y, pillW, pillH, pillH / 2)
-  ctx.fill()
-  ctx.fillStyle = '#FFFFFF'
-  ctx.fillText(STICKER_LABEL, x + padX, y + pillH / 2)
-
+  drawWatermark(ctx, width, height, storeSlug)
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('Could not export image'))),
@@ -92,29 +76,42 @@ function download(blob: Blob, filename: string): void {
 }
 
 /**
- * Shares an already built image plus caption. Shared by single and bulk (collage) sharing.
- * Pass a null image to share the caption only.
+ * Shares one or more pictures plus a caption. With several files they go in one share, in the order given, so the
+ * first becomes the first WhatsApp slide. If the browser refuses several files, only the first is shared and the
+ * rest are saved to the phone. If it refuses files entirely, everything is saved and WhatsApp opens with the
+ * caption. An empty list shares the caption only.
  */
-export async function shareImageWithCaption(
-  image: Blob | null,
-  filename: string,
+export async function shareFilesWithCaption(
+  items: { blob: Blob; filename: string }[],
   caption: string,
 ): Promise<ShareOutcome> {
-  if (!image) {
+  if (items.length === 0) {
     openWhatsApp(caption)
     return 'caption-only'
   }
-  const file = new File([image], filename, { type: 'image/jpeg' })
-  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+  const files = items.map((i) => new File([i.blob], i.filename, { type: 'image/jpeg' }))
+  const canShareFiles = (list: File[]) =>
+    typeof navigator.canShare === 'function' && navigator.canShare({ files: list })
+
+  if (canShareFiles(files)) {
     try {
-      await navigator.share({ files: [file], text: caption })
+      await navigator.share({ files, text: caption })
       return 'shared'
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
-      // Any other share failure: fall through to download plus WhatsApp text.
+      // Any other share failure: fall through to the fallbacks below.
     }
   }
-  download(image, filename)
+  if (files.length > 1 && canShareFiles([files[0]])) {
+    try {
+      await navigator.share({ files: [files[0]], text: caption })
+      items.slice(1).forEach((i) => download(i.blob, i.filename))
+      return 'partial'
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
+    }
+  }
+  items.forEach((i) => download(i.blob, i.filename))
   openWhatsApp(caption)
   return 'fallback-opened'
 }
@@ -123,6 +120,7 @@ export async function shareImageWithCaption(
 export async function shareProduct(
   p: SellerProduct,
   caption?: string,
+  storeSlug?: string | null,
 ): Promise<ShareOutcome> {
   const safe: ShareableProduct = {
     id: p.id,
@@ -132,6 +130,6 @@ export async function shareProduct(
   }
   const link = productLink(window.location.origin, safe.id)
   const text = withLink(caption ?? buildCaption(safe, link), link)
-  const image = await renderSticker(safe.imageUrl).catch(() => null)
-  return shareImageWithCaption(image, `kiosq-${safe.id}.jpg`, text)
+  const image = await renderSticker(safe.imageUrl, storeSlug).catch(() => null)
+  return shareFilesWithCaption(image ? [{ blob: image, filename: `kiosq-${safe.id}.jpg` }] : [], text)
 }
