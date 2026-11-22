@@ -2,6 +2,7 @@ package com.kiosq.product.controller;
 
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
+import com.kiosq.common.FeeProperties;
 import com.kiosq.product.dto.PublicProductView;
 import com.kiosq.product.dto.StorefrontView;
 import com.kiosq.product.repository.ProductRepository;
@@ -21,10 +22,12 @@ public class StorefrontController {
 
     private final ProductRepository products;
     private final SellerRepository sellers;
+    private final FeeProperties fees;
 
-    public StorefrontController(ProductRepository products, SellerRepository sellers) {
+    public StorefrontController(ProductRepository products, SellerRepository sellers, FeeProperties fees) {
         this.products = products;
         this.sellers = sellers;
+        this.fees = fees;
     }
 
     @GetMapping("/{sellerId}")
@@ -39,7 +42,7 @@ public class StorefrontController {
         var seller = sellers.findById(id).orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
         List<PublicProductView> items = products.findBySellerIdAndActiveTrueOrderByCreatedAtDescIdDesc(id).stream()
                 .map(p -> new PublicProductView(p.getId(), p.getName(), p.getDescription(), p.getImageUrl(),
-                        p.getAskingPriceKobo(), seller.getStoreName()))
+                        p.getAskingPriceKobo(), seller.getStoreName()).withFees(fees.toFeeConfig()))
                 .toList();
         return new StorefrontView(seller.getStoreName(), items);
     }

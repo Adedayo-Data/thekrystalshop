@@ -259,7 +259,7 @@ class ResponseFormatPropertyTest {
                 .getContentAsString();
         assertThat(viaHttp.toLowerCase()).doesNotContain("floor");
         assertThat(fieldNames(MAPPER.readTree(viaHttp))).containsExactlyInAnyOrder(
-                "id", "name", "description", "imageUrl", "priceKobo");
+                "id", "name", "description", "imageUrl", "priceKobo", "buyerFeeKobo", "totalKobo");
         assertThat(sentinel).isGreaterThan(0);
     }
 

@@ -238,10 +238,10 @@ class ResponseSecretsPropertyTest {
     }
 
     @Property(tries = 50)
-    void dashboardHasExactlyFourNumericFields(@ForAll long a, @ForAll long b, @ForAll long c, @ForAll long d)
+    void dashboardHasExactlyFiveNumericFields(@ForAll long a, @ForAll long b, @ForAll long c, @ForAll long d)
             throws IOException {
         JsonNode node = MAPPER.readTree(MAPPER.writeValueAsString(new DashboardSummary(a, b, c, d)));
-        assertThat(node.size()).isEqualTo(4);
+        assertThat(node.size()).isEqualTo(5);
         node.forEach(v -> assertThat(v.isIntegralNumber()).isTrue());
     }
 

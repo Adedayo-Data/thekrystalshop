@@ -118,7 +118,7 @@ class SerialisationConventionsPropertyTest {
     void dashboardAmountsAreIntegers(@ForAll("kobo") long a, @ForAll("kobo") long b,
                                      @ForAll("kobo") long c, @ForAll("kobo") long d) throws Exception {
         JsonNode n = MAPPER.readTree(MAPPER.writeValueAsString(new DashboardSummary(a, b, c, d)));
-        assertThat(n.size()).isEqualTo(4);
+        assertThat(n.size()).isEqualTo(5);
         n.forEach(v -> assertThat(v.isIntegralNumber()).isTrue());
         assertThat(n.get("availablePayoutKobo").asLong()).isEqualTo(a);
     }
