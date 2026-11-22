@@ -21,7 +21,7 @@ Any transition not listed above must be rejected. Every transition writes a ledg
 - The buyer can report an issue only inside the 24-hour window. Reasons: not delivered or delayed, not as described, damaged, something else. Photos are required except for "not delivered".
 - Return rules shown to the buyer before reporting: the buyer pays return transport, and the item must come back unbroken and in original condition.
 - Auto-release is computed lazily. A scheduled job runs every 5 minutes AND on every startup, and moves any overdue DELIVERED order to RELEASABLE.
-- Fees: buyerFeeBps, sellerFeeBps and minFeeKobo are configuration. Beta defaults are all 0. The seller fee is taken from the payout.
+- Fees: buyerFeeBps, sellerFeeBps and minFeeKobo are configuration. Beta values: buyerFeeBps 250, minFeeKobo 10000, sellerFeeBps 0. The fee is floor(price x bps / 10000), raised to the minimum, and is added to the buyer's total. The seller fee, when above 0, is taken from the payout. The public product response carries the server-computed buyerFeeKobo and totalKobo, and the UI labels the fee "Buyer Protection".
 - Beta limit: maximum order value N50,000 (configurable).
 - Manual payout queue: shows RELEASABLE orders with the seller's bank details. Marking PAID_OUT needs a transfer reference and is idempotent.
 

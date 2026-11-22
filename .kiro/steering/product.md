@@ -61,7 +61,7 @@ A buyer who loses the order link can get back in two ways: a shareable receipt l
 ## Principles
 - Simple wording. Say "delivery person", never "rider".
 - Money correctness beats features. When unsure, stop and ask.
-- Beta fees are zero but fees must be configurable.
+- Fees are configurable. Beta: buyers pay a "Buyer Protection" fee on top of the item price (2.5%, minimum ₦100). Sellers pay nothing and receive 100% of their sale price.
 - Beta orders are capped at N50,000 (configurable). A product priced above the cap is rejected when it is created, and the add-product form must say so.
 
 ## Copy rules (claims we can back up)
