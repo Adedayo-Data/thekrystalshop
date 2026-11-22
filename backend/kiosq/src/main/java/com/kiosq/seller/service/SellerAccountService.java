@@ -2,6 +2,7 @@ package com.kiosq.seller.service;
 
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
+import com.kiosq.common.SlugGenerator;
 import com.kiosq.seller.dto.BankDetails;
 import com.kiosq.seller.dto.ProfileUpdate;
 import com.kiosq.seller.entity.Seller;
@@ -32,21 +33,77 @@ public class SellerAccountService {
         this.tx = new TransactionTemplate(txManager);
     }
 
+    static final String STORE_NAME_TAKEN = "This store name is already taken. Try another one.";
+
+    /** Strict: a store name whose slug is taken or reserved is rejected with a 409. */
     public Seller create(String fullName, String storeName, String email, String phone, String passwordHash) {
+        String slug = requireFreeSlug(storeName, null);
         try {
             return tx.execute(status ->
-                    sellers.saveAndFlush(new Seller(UUID.randomUUID(), email, passwordHash, fullName, storeName, phone)));
+                    sellers.saveAndFlush(newSeller(fullName, storeName, email, phone, passwordHash, slug)));
         } catch (DataIntegrityViolationException e) {
             throw toConflict(e);
         }
     }
 
+    /** For Google sign-up, where the store name is not typed by the seller: a taken slug gets a short suffix. */
+    public Seller createWithAutoSlug(String fullName, String storeName, String email, String phone,
+                                     String passwordHash) {
+        String base = SlugGenerator.slugify(storeName);
+        if (base.isEmpty()) {
+            base = "store";
+        }
+        String slug = base;
+        for (int attempt = 2; isTakenOrReserved(slug, null); attempt++) {
+            String suffix = "-" + attempt;
+            slug = (base.length() + suffix.length() > SlugGenerator.MAX_LENGTH
+                    ? base.substring(0, SlugGenerator.MAX_LENGTH - suffix.length()) : base) + suffix;
+        }
+        String chosen = slug;
+        try {
+            return tx.execute(status ->
+                    sellers.saveAndFlush(newSeller(fullName, storeName, email, phone, passwordHash, chosen)));
+        } catch (DataIntegrityViolationException e) {
+            throw toConflict(e);
+        }
+    }
+
+    private static Seller newSeller(String fullName, String storeName, String email, String phone,
+                                    String passwordHash, String slug) {
+        Seller seller = new Seller(UUID.randomUUID(), email, passwordHash, fullName, storeName, phone);
+        seller.setStoreSlug(slug);
+        return seller;
+    }
+
+    /** Returns the slug for this store name, or throws when it is empty, reserved or used by another seller. */
+    private String requireFreeSlug(String storeName, UUID ownerId) {
+        String slug = SlugGenerator.slugify(storeName);
+        if (slug.isEmpty()) {
+            throw new ApiException(ErrorCode.VALIDATION_ERROR, "storeName must include letters or numbers.");
+        }
+        if (isTakenOrReserved(slug, ownerId)) {
+            throw new ApiException(ErrorCode.CONFLICT, STORE_NAME_TAKEN);
+        }
+        return slug;
+    }
+
+    private boolean isTakenOrReserved(String slug, UUID ownerId) {
+        if (SlugGenerator.isReserved(slug)) {
+            return true;
+        }
+        return sellers.findByStoreSlugLower(slug)
+                .filter(other -> ownerId == null || !other.getId().equals(ownerId))
+                .isPresent();
+    }
+
     public Seller updateProfile(UUID sellerId, ProfileUpdate update) {
+        String newSlug = requireFreeSlug(update.storeName(), sellerId);
         try {
             return tx.execute(status -> {
                 Seller seller = sellers.findById(sellerId)
                         .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
                 seller.updateProfile(update.fullName(), update.storeName(), update.whatsappPhone());
+                seller.setStoreSlug(newSlug);
                 BankDetails bank = update.bankDetails();
                 if (bank == null) {
                     seller.setBankDetails(null, null, null);
@@ -68,6 +125,9 @@ public class SellerAccountService {
         String constraint = constraintName(e);
         if ("sellers_email_key".equals(constraint) || "uq_sellers_email_lower".equals(constraint)) {
             return new ApiException(ErrorCode.CONFLICT, "An account with this email already exists (email).");
+        }
+        if ("uq_sellers_store_slug".equals(constraint)) {
+            return new ApiException(ErrorCode.CONFLICT, STORE_NAME_TAKEN);
         }
         if ("uq_sellers_whatsapp_phone".equals(constraint)) {
             return new ApiException(ErrorCode.CONFLICT,

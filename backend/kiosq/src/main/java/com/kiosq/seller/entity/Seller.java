@@ -27,6 +27,9 @@ public class Seller {
     @Column(name = "store_name", nullable = false, length = 100)
     private String storeName;
 
+    @Column(name = "store_slug", length = 60)
+    private String storeSlug;
+
     @Column(name = "whatsapp_phone", length = 20)
     private String whatsappPhone;
 
@@ -80,6 +83,8 @@ public class Seller {
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
     public String getStoreName() { return storeName; }
+    public String getStoreSlug() { return storeSlug; }
+    public void setStoreSlug(String storeSlug) { this.storeSlug = storeSlug; }
     public String getWhatsappPhone() { return whatsappPhone; }
     public String getBankName() { return bankName; }
     public String getAccountNumber() { return accountNumber; }

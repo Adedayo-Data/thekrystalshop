@@ -133,7 +133,7 @@ public class GoogleAuthService {
         }
         // No password exists for this account. The random hash can never match a typed password.
         String unusable = encoder.encode(UUID.randomUUID() + UUID.randomUUID().toString());
-        return accounts.create(name, name, email, null, unusable);
+        return accounts.createWithAutoSlug(name, name, email, null, unusable);
     }
 
     private String issueCode(UUID sellerId) {

@@ -15,6 +15,9 @@ public interface SellerRepository extends JpaRepository<Seller, UUID> {
     @Query("select s from Seller s where lower(s.email) = :email")
     Optional<Seller> findByEmailLower(@Param("email") String email);
 
+    @Query("select s from Seller s where lower(s.storeSlug) = :slug")
+    Optional<Seller> findByStoreSlugLower(@Param("slug") String slug);
+
     Optional<Seller> findByWhatsappPhone(String whatsappPhone);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

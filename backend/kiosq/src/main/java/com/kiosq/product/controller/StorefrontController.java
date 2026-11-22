@@ -30,20 +30,24 @@ public class StorefrontController {
         this.fees = fees;
     }
 
-    @GetMapping("/{sellerId}")
+    /** The reference is a store slug, or a seller id so links shared before slugs existed keep working. */
+    @GetMapping("/{ref}")
     @Transactional(readOnly = true)
-    public StorefrontView get(@PathVariable("sellerId") String rawId) {
-        UUID id;
-        try {
-            id = UUID.fromString(rawId);
-        } catch (IllegalArgumentException e) {
-            throw new ApiException(ErrorCode.PRODUCT_NOT_FOUND);
-        }
-        var seller = sellers.findById(id).orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
+    public StorefrontView get(@PathVariable("ref") String ref) {
+        var seller = findSeller(ref).orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND));
+        UUID id = seller.getId();
         List<PublicProductView> items = products.findBySellerIdAndActiveTrueOrderByCreatedAtDescIdDesc(id).stream()
                 .map(p -> new PublicProductView(p.getId(), p.getName(), p.getDescription(), p.getImageUrl(),
                         p.getAskingPriceKobo(), seller.getStoreName()).withFees(fees.toFeeConfig()))
                 .toList();
-        return new StorefrontView(seller.getStoreName(), items);
+        return new StorefrontView(seller.getStoreName(), seller.getStoreSlug(), items);
+    }
+
+    private java.util.Optional<com.kiosq.seller.entity.Seller> findSeller(String ref) {
+        try {
+            return sellers.findById(UUID.fromString(ref));
+        } catch (IllegalArgumentException notAnId) {
+            return sellers.findByStoreSlugLower(ref.toLowerCase(java.util.Locale.ROOT));
+        }
     }
 }
