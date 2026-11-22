@@ -2,7 +2,7 @@ import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
 import { drawWatermark } from './watermark'
 
-export type ShareOutcome = 'shared' | 'partial' | 'fallback-opened' | 'caption-only' | 'cancelled'
+export type ShareOutcome = 'shared' | 'partial' | 'too-many' | 'fallback-opened' | 'caption-only' | 'cancelled'
 
 /** Only these fields may reach a caption or sticker. The floor price is never copied. */
 export type ShareableProduct = {
@@ -11,6 +11,9 @@ export type ShareableProduct = {
   imageUrl: string
   askingPriceKobo: number
 }
+
+/** How many pictures go in one group when a phone refuses the whole share. */
+export const SPLIT_GROUP_SIZE = 10
 
 export function productLink(origin: string, productId: string): string {
   return `${origin}/p/${productId}`
@@ -101,6 +104,10 @@ export async function shareFilesWithCaption(
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
       // Any other share failure: fall through to the fallbacks below.
     }
+  }
+  // Many pictures refused, but a smaller group works: let the seller send them in groups.
+  if (files.length > SPLIT_GROUP_SIZE && canShareFiles(files.slice(0, SPLIT_GROUP_SIZE))) {
+    return 'too-many'
   }
   if (files.length > 1 && canShareFiles([files[0]])) {
     try {

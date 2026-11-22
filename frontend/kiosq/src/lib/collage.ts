@@ -1,8 +1,7 @@
 import type { SellerProduct } from '../types/api'
 import { deliveryUrl } from './cloudinary'
-import { productLink, renderSticker, shareFilesWithCaption, shareProduct } from './share'
+import { productLink } from './share'
 import { drawWatermark } from './watermark'
-import type { ShareOutcome } from './share'
 
 export type Rect = { x: number; y: number; w: number; h: number }
 
@@ -109,36 +108,18 @@ export async function renderCollage(urls: string[], storeSlug?: string | null): 
 }
 
 /**
- * General caption for 2 to 4 products. It links to the seller's store page, where buyers see all products. The
- * reference is the readable store slug, or the seller id when no slug is known. Never uses the floor price.
+ * General caption for a bulk share. It names the store and links to the store page, where buyers see everything.
+ * Without a store reference it lists the direct product links instead. Never uses the floor price.
  */
-export function buildBulkCaption(products: SellerProduct[], origin: string, storeRef?: string | null): string {
+export function buildBulkCaption(
+  products: SellerProduct[],
+  origin: string,
+  storeRef?: string | null,
+  storeName?: string,
+): string {
   if (storeRef) {
-    return `See all my products and pay safe on Kiosq: ${origin}/s/${storeRef}`
+    const from = storeName ? ` from ${storeName}` : ''
+    return `${products.length} items${from}. Pay safe with Kiosq: your money is held safely until your order arrives. See everything: ${origin}/s/${storeRef}`
   }
   return `Order now as seen:\n${products.map((p) => productLink(origin, p.id)).join('\n')}`
-}
-
-/**
- * Shares 1 product as a single watermarked picture, or 2 to 4 as the collage first, then each product's own
- * watermarked picture, in one share so they arrive in that order in WhatsApp.
- */
-export async function shareCollage(
-  products: SellerProduct[],
-  caption?: string,
-  storeSlug?: string | null,
-): Promise<ShareOutcome> {
-  if (products.length === 1) return shareProduct(products[0], caption, storeSlug)
-  const chosen = products.slice(0, COLLAGE_MAX)
-  const text = caption ?? buildBulkCaption(chosen, window.location.origin, storeSlug)
-  const [collage, ...singles] = await Promise.all([
-    renderCollage(chosen.map((p) => p.imageUrl), storeSlug).catch(() => null),
-    ...chosen.map((p) => renderSticker(p.imageUrl, storeSlug).catch(() => null)),
-  ])
-  const files: { blob: Blob; filename: string }[] = []
-  if (collage) files.push({ blob: collage, filename: 'kiosq-collage.jpg' })
-  singles.forEach((blob, i) => {
-    if (blob) files.push({ blob, filename: `kiosq-${chosen[i].id}.jpg` })
-  })
-  return shareFilesWithCaption(files, text)
 }

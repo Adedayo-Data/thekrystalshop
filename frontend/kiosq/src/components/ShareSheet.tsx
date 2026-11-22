@@ -2,19 +2,17 @@ import { useEffect, useId, useState } from "react";
 import { getProfile } from "../api/seller";
 import type { SellerProduct } from "../types/api";
 import {
+  SPLIT_GROUP_SIZE,
   buildCaption,
   productLink,
   renderSticker,
+  shareFilesWithCaption,
   shareProduct,
 } from "../lib/share";
 import type { ShareOutcome } from "../lib/share";
-import {
-  COLLAGE_MAX,
-  buildBulkCaption,
-  pickFour,
-  renderCollage,
-  shareCollage,
-} from "../lib/collage";
+import { buildBulkCaption, pickFour } from "../lib/collage";
+import { prepareBulkShare } from "../lib/bulkShare";
+import type { Prepared } from "../lib/bulkShare";
 import Button from "./Button";
 import Sheet from "./Sheet";
 
@@ -26,6 +24,8 @@ type ShareSheetProps = {
 
 const OUTCOME_MESSAGES: Record<Exclude<ShareOutcome, "cancelled">, string> = {
   shared: "Shared. Pick WhatsApp to send it.",
+  "too-many":
+    "Your phone cannot send this many pictures at once. Send them in groups below.",
   partial:
     "Your phone could only share the first picture. The other pictures were saved to your phone. Add them in WhatsApp from your gallery.",
   "fallback-opened":
@@ -127,122 +127,154 @@ function SingleShare({ product, storeSlug }: { product: SellerProduct; storeSlug
   );
 }
 
-function BulkShare({ products, storeSlug }: { products: SellerProduct[]; storeSlug?: string | null }) {
+function BulkShare({
+  products,
+  storeSlug,
+  storeName,
+}: {
+  products: SellerProduct[];
+  storeSlug?: string | null;
+  storeName: string;
+}) {
   const captionId = useId();
-  const needsTrim = products.length > COLLAGE_MAX;
-  const [pickedIds, setPickedIds] = useState<string[]>(() =>
-    needsTrim ? [] : products.map((p) => p.id),
+  // The collage uses up to 4 products picked at random. Every product still gets its own picture.
+  const [collageIds, setCollageIds] = useState<string[]>(() =>
+    pickFour(products).map((p) => p.id),
   );
   const [editedCaption, setEditedCaption] = useState<string | null>(null);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [previewFailed, setPreviewFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
+  const [groups, setGroups] = useState(false);
+  const [sentParts, setSentParts] = useState<number[]>([]);
 
-  const chosen = products.filter((p) => pickedIds.includes(p.id));
-  const ready = chosen.length >= 2 && chosen.length <= COLLAGE_MAX;
   const caption =
-    editedCaption ?? buildBulkCaption(chosen, window.location.origin, storeSlug);
-  const photoKey = chosen.map((p) => p.imageUrl).join("|");
+    editedCaption ?? buildBulkCaption(products, window.location.origin, storeSlug, storeName);
+  const productKey = products.map((p) => p.id).join(",");
+  const collageKey = collageIds.join(",");
 
   useEffect(() => {
-    if (!ready) return;
-    let url: string | null = null;
     let cancelled = false;
-    renderCollage(photoKey.split("|"), storeSlug)
-      .then((blob) => {
+    let url: string | null = null;
+    // Starting a new preparation resets what the sheet shows. This is the intended response to a new selection.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPrepared(null);
+    setPreview(null);
+    setOutcome(null);
+    setGroups(false);
+    setSentParts([]);
+    const collageProducts = collageKey
+      .split(",")
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is SellerProduct => Boolean(p));
+    prepareBulkShare(
+      products,
+      collageProducts,
+      storeName,
+      storeSlug,
+      (done, total) => {
+        if (!cancelled) setProgress({ done, total });
+      },
+      () => cancelled,
+    )
+      .then((result) => {
         if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setPreview(url);
-        setPreviewFailed(false);
+        if (result.collage) {
+          url = URL.createObjectURL(result.collage);
+          setPreview(url);
+        }
+        setPrepared(result);
       })
       .catch(() => {
-        if (!cancelled) {
-          setPreview(null);
-          setPreviewFailed(true);
-        }
+        if (!cancelled) setPrepared({ items: [], skipped: products.length + 1, collage: null });
       });
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [photoKey, ready, storeSlug]);
-
-  function toggle(id: string) {
-    setPreview(null);
-    setPreviewFailed(false);
-    setEditedCaption(null);
-    setPickedIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      return prev.length >= COLLAGE_MAX ? prev : [...prev, id];
-    });
-  }
-
-  function randomPick() {
-    setPreview(null);
-    setPreviewFailed(false);
-    setEditedCaption(null);
-    setPickedIds(pickFour(products).map((p) => p.id));
-  }
+    // products is read through productKey so a new array with the same products does not restart the work.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productKey, collageKey, storeSlug, storeName]);
 
   async function onShare() {
+    if (!prepared) return;
     setBusy(true);
     setOutcome(null);
     try {
-      setOutcome(await shareCollage(chosen, caption, storeSlug));
+      const result = await shareFilesWithCaption(prepared.items, caption);
+      if (result === "too-many") setGroups(true);
+      setOutcome(result);
     } finally {
       setBusy(false);
     }
   }
 
+  async function onSharePart(index: number) {
+    if (!prepared) return;
+    const part = prepared.items.slice(index * SPLIT_GROUP_SIZE, (index + 1) * SPLIT_GROUP_SIZE);
+    setBusy(true);
+    try {
+      const result = await shareFilesWithCaption(part, index === 0 ? caption : "");
+      if (result !== "cancelled") setSentParts((prev) => [...prev, index]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const preparing = !prepared;
+  const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+  const partCount = prepared ? Math.ceil(prepared.items.length / SPLIT_GROUP_SIZE) : 0;
+
   return (
     <div className="flex flex-col gap-3">
-      {needsTrim ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-bold text-ink">
-            A collage holds up to 4 products. Pick 4 or fewer ({chosen.length} picked).
+      <div className="overflow-hidden rounded-card border-2 border-ink bg-paper">
+        {preview ? (
+          <img
+            src={preview}
+            alt="Collage of your products with the Protected by Kiosq badge"
+            className="block w-full"
+          />
+        ) : (
+          <p className="p-4 text-sm text-ink-soft" role="status">
+            {preparing ? "Making your collage..." : "We could not make the collage. You can still share the other pictures."}
           </p>
-          <Button variant="secondary" onClick={randomPick}>
-            Pick 4 for me
-          </Button>
-          <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-            {products.map((p) => {
-              const on = pickedIds.includes(p.id);
-              return (
-                <li key={p.id}>
-                  <label className="flex min-h-11 items-center gap-2 text-base text-ink">
-                    <input
-                      type="checkbox"
-                      checked={on}
-                      disabled={!on && pickedIds.length >= COLLAGE_MAX}
-                      onChange={() => toggle(p.id)}
-                      className="size-5 accent-ink"
-                    />
-                    <span className="min-w-0 truncate">{p.name}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        )}
+      </div>
+      {products.length > 4 ? (
+        <Button
+          variant="secondary"
+          disabled={preparing}
+          onClick={() => setCollageIds(pickFour(products).map((p) => p.id))}
+        >
+          Pick different products for the collage
+        </Button>
       ) : null}
-      {ready ? (
-        <>
-          <div className="overflow-hidden rounded-card border-2 border-ink bg-paper">
-            {preview ? (
-              <img
-                src={preview}
-                alt="Collage of your products with the Protected by Kiosq badge"
-                className="block w-full"
-              />
-            ) : (
-              <p className="p-4 text-sm text-ink-soft" role="status">
-                {previewFailed
-                  ? "We could not make the collage. You can still share the caption and links."
-                  : "Making your collage..."}
-              </p>
-            )}
+
+      {preparing ? (
+        <div role="status" className="flex flex-col gap-1">
+          <p className="text-sm font-bold text-ink">
+            Preparing pictures {Math.min(progress.done, progress.total)} of {progress.total}
+          </p>
+          <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-card">
+            <div className="h-full bg-kiosq-green" style={{ width: `${percent}%` }} />
           </div>
+          {products.length > 10 ? (
+            <p className="text-sm text-ink-soft">
+              A big share takes a while on slow data. Keep this open until it is ready.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          {prepared.skipped > 0 ? (
+            <p role="status" className="text-sm font-bold text-warn">
+              {prepared.skipped === 1
+                ? "1 picture could not be prepared and was left out."
+                : `${prepared.skipped} pictures could not be prepared and were left out.`}
+            </p>
+          ) : null}
           <div>
             <label htmlFor={captionId} className="mb-1 block text-sm font-bold text-ink">
               Caption
@@ -251,17 +283,35 @@ function BulkShare({ products, storeSlug }: { products: SellerProduct[]; storeSl
               id={captionId}
               value={caption}
               onChange={(e) => setEditedCaption(e.target.value)}
-              rows={8}
+              rows={5}
               maxLength={1000}
               className="w-full rounded-card border-2 border-ink bg-card p-3 text-base text-ink"
             />
           </div>
-          <Button variant="whatsapp" onClick={onShare} loading={busy}>
-            Share to WhatsApp
-          </Button>
+          {groups ? (
+            <div className="flex flex-col gap-2">
+              {Array.from({ length: partCount }, (_, i) => (
+                <Button
+                  key={i}
+                  variant={sentParts.includes(i) ? "secondary" : "whatsapp"}
+                  loading={busy}
+                  onClick={() => onSharePart(i)}
+                >
+                  {sentParts.includes(i) ? "Sent. Send again?" : `Send part ${i + 1} of ${partCount}`}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <Button
+              variant="whatsapp"
+              onClick={onShare}
+              loading={busy}
+              disabled={prepared.items.length === 0}
+            >
+              Share to WhatsApp ({prepared.items.length} pictures)
+            </Button>
+          )}
         </>
-      ) : (
-        <p className="text-sm text-ink-soft">Pick at least 2 products to make a collage.</p>
       )}
       {outcome && outcome !== "cancelled" ? (
         <p
@@ -276,24 +326,23 @@ function BulkShare({ products, storeSlug }: { products: SellerProduct[]; storeSl
     </div>
   );
 }
-
 /**
  * Share sheet. One product uses the single flow, 2 or more share the collage first and then each product's own
  * picture. The store slug comes from the seller's profile so the badge can print the store link.
  */
 export default function ShareSheet({ products, open, onClose }: ShareSheetProps) {
   const first = products[0];
-  const [profile, setProfile] = useState<{ slug: string | null } | null>(null);
+  const [profile, setProfile] = useState<{ slug: string | null; storeName: string } | null>(null);
   useEffect(() => {
     if (!open || profile) return;
     let cancelled = false;
     getProfile()
       .then((p) => {
-        if (!cancelled) setProfile({ slug: p.storeSlug ?? null });
+        if (!cancelled) setProfile({ slug: p.storeSlug ?? null, storeName: p.storeName });
       })
       .catch(() => {
         // Without the slug the badge shows the site name only and the caption lists product links.
-        if (!cancelled) setProfile({ slug: null });
+        if (!cancelled) setProfile({ slug: null, storeName: "my store" });
       });
     return () => {
       cancelled = true;
@@ -310,6 +359,7 @@ export default function ShareSheet({ products, open, onClose }: ShareSheetProps)
           key={products.map((p) => p.id).join(",")}
           products={products}
           storeSlug={profile.slug}
+          storeName={profile.storeName}
         />
       ) : first ? (
         <SingleShare key={first.id} product={first} storeSlug={profile.slug} />
