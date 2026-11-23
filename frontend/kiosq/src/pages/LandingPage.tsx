@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { SUPPORT_EMAIL, WATERMARK_LABEL } from "../lib/config";
+import { hasActiveSellerSession } from "../lib/tokenStore";
 
 // Drop a photo named hero.jpg, hero.png or hero.webp into src/assets/landing/ and it shows in the hero box.
 // Without one, the box shows a placeholder icon.
@@ -54,23 +55,35 @@ const LINK_BASE =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-6 py-2 text-base font-bold";
 
 export default function LandingPage() {
+  const signedIn = hasActiveSellerSession();
   return (
     <div className="min-h-dvh bg-paper">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">
         <Logo size="md" />
         <nav className="flex items-center gap-2">
-          <Link
-            to="/login"
-            className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink"
-          >
-            Log in
-          </Link>
-          <Link
-            to="/signup"
-            className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-5 text-sm font-bold text-white"
-          >
-            Sign up free
-          </Link>
+          {signedIn ? (
+            <Link
+              to="/app"
+              className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-5 text-sm font-bold text-white"
+            >
+              Open your dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-5 text-sm font-bold text-white"
+              >
+                Sign up free
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -92,16 +105,25 @@ export default function LandingPage() {
               until delivery.
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link
-                to="/signup"
-                className={`${LINK_BASE} border-ink bg-ink text-white hard-offset`}
-              >
-                Create your free shop
-                <Icon name="chevron" />
-              </Link>
-              <Link to="/login" className={`${LINK_BASE} border-ink bg-card text-ink`}>
-                Log in
-              </Link>
+              {signedIn ? (
+                <Link to="/app" className={`${LINK_BASE} border-ink bg-ink text-white hard-offset`}>
+                  Go to your dashboard
+                  <Icon name="chevron" />
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/signup"
+                    className={`${LINK_BASE} border-ink bg-ink text-white hard-offset`}
+                  >
+                    Create your free shop
+                    <Icon name="chevron" />
+                  </Link>
+                  <Link to="/login" className={`${LINK_BASE} border-ink bg-card text-ink`}>
+                    Log in
+                  </Link>
+                </>
+              )}
             </div>
             <p className="text-sm text-hint">Sign up takes about a minute. No bank details needed to start.</p>
           </div>

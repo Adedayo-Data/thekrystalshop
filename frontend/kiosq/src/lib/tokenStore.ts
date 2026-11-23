@@ -49,3 +49,13 @@ export function tokenExpiresSoon(jwt: string, withinSeconds = 3600): boolean {
     return false
   }
 }
+
+/**
+ * True when a seller token is stored and its `exp` has not passed. Used only to route a signed-in seller past the
+ * login and signup pages and to label landing page buttons. The server still decides access: a rejected token is
+ * cleared on the first 401 and the seller lands on the login page.
+ */
+export function hasActiveSellerSession(): boolean {
+  const token = tokenStore.getSeller()
+  return token !== null && !tokenExpiresSoon(token, 0)
+}

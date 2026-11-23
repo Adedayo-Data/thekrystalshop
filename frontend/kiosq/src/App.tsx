@@ -3,6 +3,7 @@ import type { ErrorInfo, ReactNode } from 'react'
 import { Route, Routes, useNavigate } from 'react-router'
 import { setAuthFailureHandler } from './api/client'
 import DevConfigError from './components/DevConfigError'
+import RedirectIfSignedIn from './components/RedirectIfSignedIn'
 import RequireAdmin from './components/RequireAdmin'
 import RequireSeller from './components/RequireSeller'
 import { getApiBaseUrl } from './lib/config'
@@ -73,8 +74,10 @@ export default function App() {
     <ErrorBoundary>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RedirectIfSignedIn />}>
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/auth/google" element={<GoogleCallbackPage />} />
