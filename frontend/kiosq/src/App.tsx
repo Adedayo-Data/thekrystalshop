@@ -11,6 +11,7 @@ import { captureRef } from './lib/ref'
 import AddProductsPage from './pages/AddProductsPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPage from './pages/AdminPage'
+import ContactPage from './pages/ContactPage'
 import EditProductPage from './pages/EditProductPage'
 import GoogleCallbackPage from './pages/GoogleCallbackPage'
 import LandingPage from './pages/LandingPage'
@@ -83,6 +84,7 @@ export default function App() {
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
         </Route>
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/auth/google" element={<GoogleCallbackPage />} />

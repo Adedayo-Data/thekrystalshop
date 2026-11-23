@@ -68,7 +68,11 @@ export default function StorefrontPage() {
         Need help? Write to{' '}
         <a className="font-bold text-ink underline" href={`mailto:${SUPPORT_EMAIL}`}>
           {SUPPORT_EMAIL}
-        </a>
+        </a>{' '}
+        or{' '}
+        <Link to="/contact" className="font-bold text-ink underline">
+          send a message
+        </Link>
       </p>
     </main>
   )

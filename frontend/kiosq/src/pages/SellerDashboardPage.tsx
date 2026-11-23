@@ -178,6 +178,9 @@ export default function SellerDashboardPage() {
         )}
       </section>
 
+      <p className="text-center text-sm text-ink-soft">
+        Need help? <Link to="/contact" className="font-bold text-ink underline">Message us</Link>
+      </p>
     </div>
   )
 }

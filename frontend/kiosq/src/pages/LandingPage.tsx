@@ -234,6 +234,9 @@ export default function LandingPage() {
           </a>
         </p>
         <p className="mt-2 flex justify-center gap-4 font-bold">
+          <Link to="/contact" className="underline">
+            Message us
+          </Link>
           <Link to="/terms" className="underline">
             Terms of Service
           </Link>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ApiError } from "../api/client";
 import { confirmDelivery, getOrder } from "../api/orders";
 import Button from "../components/Button";
@@ -228,6 +228,12 @@ export default function OrderPage() {
           </a>{" "}
           and include this order number: <span className="break-all font-bold text-ink">{orderId}</span>
         </p>
+        <Link
+          to={`/contact?order=${encodeURIComponent(orderId)}`}
+          className="mt-1 text-sm font-bold text-ink underline"
+        >
+          Or send us a message here
+        </Link>
       </Card>
 
       <ReportIssueSheet
