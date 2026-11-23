@@ -58,6 +58,10 @@ export default function App() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    captureRef()
+  }, [])
+
+  useEffect(() => {
     setAuthFailureHandler((kind) => {
       navigate(kind === 'admin' ? '/admin/login' : '/login', { replace: true })
     })
