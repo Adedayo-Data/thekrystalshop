@@ -1,12 +1,13 @@
-import { Component, useEffect } from 'react'
+import { Component, useEffect, useRef } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
-import { Route, Routes, useNavigate } from 'react-router'
+import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { setAuthFailureHandler } from './api/client'
 import DevConfigError from './components/DevConfigError'
 import RedirectIfSignedIn from './components/RedirectIfSignedIn'
 import RequireAdmin from './components/RequireAdmin'
 import RequireSeller from './components/RequireSeller'
 import { getApiBaseUrl } from './lib/config'
+import { onRouteChange } from './lib/googleAnalytics'
 import { captureRef } from './lib/ref'
 import AddProductsPage from './pages/AddProductsPage'
 import AdminLoginPage from './pages/AdminLoginPage'
@@ -57,10 +58,17 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 export default function App() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const firstPage = useRef(true)
 
   useEffect(() => {
     captureRef()
   }, [])
+
+  useEffect(() => {
+    onRouteChange(pathname, firstPage.current)
+    firstPage.current = false
+  }, [pathname])
 
   useEffect(() => {
     setAuthFailureHandler((kind) => {
