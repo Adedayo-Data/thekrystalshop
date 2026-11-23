@@ -13,7 +13,9 @@ import LoadingState from '../components/LoadingState'
 import Logo from '../components/Logo'
 import ProductImage from '../components/ProductImage'
 import ShareSheet from '../components/ShareSheet'
-import { SITE_HOST, SUPPORT_EMAIL } from '../lib/config'
+import { SITE_HOST, SITE_URL, SUPPORT_EMAIL } from '../lib/config'
+import { deliveryUrl } from '../lib/cloudinary'
+import { nairaForSchema, useSeo } from '../lib/useSeo'
 import { formatNaira } from '../lib/money'
 import { trackEvent } from '../lib/tracking'
 import { tokenStore } from '../lib/tokenStore'
@@ -42,6 +44,35 @@ export default function ProductPage() {
   const { state, reload } = useAsync(() => getPublicProduct(productId), [productId])
   const owner = useAsync(() => findOwnProduct(productId), [productId])
   const productLoaded = state.status === 'ready'
+  const seoProduct = state.status === 'ready' ? state.data : null
+  const seoStore = seoProduct?.sellerStoreName
+  const seoPrice = seoProduct ? formatNaira(seoProduct.priceKobo) : ''
+  useSeo({
+    title: seoProduct ? `${seoProduct.name}, ${seoPrice}${seoStore ? ` | ${seoStore}` : ''} on Kiosq` : 'Product on Kiosq',
+    description: seoProduct
+      ? `${(seoProduct.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 110) || seoProduct.name} ${seoPrice}. Pay safe with Kiosq: your money is held safely until your order arrives.`.slice(0, 155)
+      : 'Buy safely on Kiosq. Your money is held safely until your order arrives.',
+    path: `/p/${productId}`,
+    image: seoProduct ? deliveryUrl(seoProduct.imageUrl, 1200) : undefined,
+    noindex: state.status === 'error',
+    jsonLd: seoProduct
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: seoProduct.name,
+          description: seoProduct.description ?? seoProduct.name,
+          image: deliveryUrl(seoProduct.imageUrl, 1200),
+          ...(seoStore ? { brand: { '@type': 'Brand', name: seoStore } } : {}),
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_URL}/p/${productId}`,
+            priceCurrency: 'NGN',
+            price: nairaForSchema(seoProduct.priceKobo),
+            availability: 'https://schema.org/InStock',
+          },
+        }
+      : undefined,
+  })
   useEffect(() => {
     if (productLoaded) trackEvent(productId, 'VIEW')
   }, [productId, productLoaded])

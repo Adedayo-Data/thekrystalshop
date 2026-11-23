@@ -10,10 +10,16 @@ import Logo from '../components/Logo'
 import { messageFor } from '../lib/errors'
 import { getRef } from '../lib/ref'
 import tokenStore from '../lib/tokenStore'
+import { useSeo } from '../lib/useSeo'
 
 type FieldErrors = Partial<Record<'fullName' | 'storeName' | 'email' | 'whatsappPhone' | 'password', string>>
 
 export default function SignupPage() {
+  useSeo({
+    title: 'Create your free Kiosq store',
+    description: 'Open a free Kiosq store in about a minute. Share one link and let buyers pay upfront, with the money held safely until delivery.',
+    path: '/signup',
+  })
   const navigate = useNavigate()
   const [fullName, setFullName] = useState('')
   const [storeName, setStoreName] = useState('')

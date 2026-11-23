@@ -9,6 +9,7 @@ import Icon from '../components/Icon'
 import Logo from '../components/Logo'
 import { SUPPORT_EMAIL } from '../lib/config'
 import { messageFor } from '../lib/errors'
+import { useSeo } from '../lib/useSeo'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -16,6 +17,11 @@ type FieldErrors = Partial<Record<'contact' | 'message', string>>
 
 /** A public form that emails the support inbox. No login needed. */
 export default function ContactPage() {
+  useSeo({
+    title: 'Message Kiosq support',
+    description: 'Write to the Kiosq team about an order, a payment or your store. We reply by email or phone.',
+    path: '/contact',
+  })
   const [params] = useSearchParams()
   const orderParam = params.get('order') ?? ''
   const [name, setName] = useState('')

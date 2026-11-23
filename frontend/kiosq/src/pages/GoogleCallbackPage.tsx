@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router'
 import { googleExchange } from '../api/auth'
 import LoadingState from '../components/LoadingState'
 import tokenStore from '../lib/tokenStore'
+import { useSeo } from '../lib/useSeo'
 
 /** Lands here after Google. Reads the one-time code from the URL fragment, removes it, and signs the seller in. */
 export default function GoogleCallbackPage() {
+  useSeo({ title: 'Signing in | Kiosq', description: 'Signing you in.', path: '/auth/google', noindex: true })
   const navigate = useNavigate()
   const started = useRef(false)
   const [failed, setFailed] = useState(false)

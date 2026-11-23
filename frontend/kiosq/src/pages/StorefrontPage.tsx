@@ -9,11 +9,22 @@ import ProductImage from '../components/ProductImage'
 import { SUPPORT_EMAIL } from '../lib/config'
 import { formatNaira } from '../lib/money'
 import { useAsync } from '../lib/useAsync'
+import { useSeo } from '../lib/useSeo'
 
 /** Public seller page. No login. Shows active products only. */
 export default function StorefrontPage() {
   const { storeSlug = '' } = useParams()
   const { state, reload } = useAsync(() => getStorefront(storeSlug), [storeSlug])
+  const storeTitle = state.status === 'ready' ? state.data.storeName : null
+  const storeKey = state.status === 'ready' ? state.data.storeSlug : storeSlug
+  useSeo({
+    title: storeTitle ? `${storeTitle} on Kiosq` : 'Store on Kiosq',
+    description: storeTitle
+      ? `Shop from ${storeTitle}. Pay safe with Kiosq: your money is held safely until your order arrives.`
+      : 'Shop on Kiosq. Your money is held safely until your order arrives.',
+    path: `/s/${storeKey}`,
+    noindex: state.status === 'error',
+  })
 
   let body
   if (state.status === 'loading') {

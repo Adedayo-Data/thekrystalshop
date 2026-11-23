@@ -20,7 +20,7 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - On any 401, clear the token and go to login. On 403, show a plain "not allowed" message and do not retry.
 - Never decide authorization in the UI from a decoded token. Decoding is for showing "expires soon" only. The server decides.
 - Logout clears the token. There are no refresh tokens or revocation in the MVP.
-- Because tokens sit in web storage, XSS is the main risk: no `dangerouslySetInnerHTML`, no `eval`, no third-party scripts or analytics, strict CSP (below), render all user text as text.
+- Because tokens sit in web storage, XSS is the main risk: no `dangerouslySetInnerHTML`, no `eval`, no third-party scripts, strict CSP (below), render all user text as text.
 
 ## X-Order-Token (buyer)
 - The API returns the token once, when the order is created. Keep it in localStorage under `kiosq.order.<orderId>`. The buyer leaves for Flutterwave and comes back to `/orders/<orderId>`, so it must survive a full page navigation.
@@ -79,3 +79,8 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - A state cookie (HttpOnly, Secure, SameSite=Lax) must match the `state` returned to the callback. Only Google accounts with a verified email are accepted. A verified email that matches an existing seller signs in to that seller.
 - The callback sends the browser to `/auth/google#code=<one-time code>` (fragment, 60 seconds, single use, held in memory). The page strips it and swaps it for the JWT with `POST /api/v1/auth/google/exchange`. The JWT is never put in a URL.
 - Google accounts have no password. Their `whatsappPhone` can be empty until they fill in the profile.
+
+## Analytics and SEO
+- Vercel Web Analytics is the only analytics. It is cookieless and its script loads from our own origin (`/_vercel/insights`), so the CSP stays `script-src 'self'`. `src/lib/analytics.ts` drops order, admin and auth pages, strips the query string and fragment, and replaces ids under `/app`. Never add `track()` events that carry a PIN, token, price floor or personal data.
+- Public pages set their own title, description, canonical and share tags with `useSeo`. Private pages (login, auth callback, 404, order, seller app, admin) are `noindex`, and `robots.txt` disallows `/app`, `/admin`, `/orders/`, `/auth/` and `/login`.
+- Link previews from apps that do not run scripts (WhatsApp) read only the fixed tags in `index.html`.

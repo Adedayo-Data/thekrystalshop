@@ -1,7 +1,13 @@
 import LegalLayout, { Bullets, Section } from '../components/LegalLayout'
 import { SUPPORT_EMAIL } from '../lib/config'
+import { useSeo } from '../lib/useSeo'
 
 export default function PrivacyPage() {
+  useSeo({
+    title: 'Privacy Policy | Kiosq',
+    description: 'What personal information Kiosq collects, why we use it, who we share it with, and your choices.',
+    path: '/privacy',
+  })
   return (
     <LegalLayout title="Privacy Policy" updated="21 November 2026">
       <p>
@@ -100,8 +106,10 @@ export default function PrivacyPage() {
         <p>
           Kiosq stores a login token in your browser so you stay signed in (sellers on the device, admins for the
           session), and a token for each order so buyers can open their order again. We do not use advertising or
-          tracking cookies or analytics scripts. Google sign-in uses one short-lived security cookie while you sign
-          in.
+          tracking cookies. We count page visits with Vercel Web Analytics, which sets no cookies and is served from
+          our own address. Pages with order details, the admin area and sign-in callbacks are not counted, and the
+          address is stripped of anything after the page path first. Google sign-in uses one short-lived security
+          cookie while you sign in.
         </p>
       </Section>
 

@@ -7,6 +7,8 @@ export const STICKER_LABEL = 'Transactions protected by Kiosq'
 export const WATERMARK_LABEL = 'Protected by Kiosq'
 /** The public host shown in the badge and in warnings. Real links use the page origin. */
 export const SITE_HOST = 'usekiosq.shop'
+/** The public address used in canonical links and social previews. */
+export const SITE_URL = 'https://usekiosq.shop'
 /** Where buyers and sellers write for help. */
 export const SUPPORT_EMAIL = 'support@usekiosq.shop'
 

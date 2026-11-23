@@ -9,8 +9,15 @@ import GoogleButton from '../components/GoogleButton'
 import Logo from '../components/Logo'
 import { messageFor } from '../lib/errors'
 import tokenStore from '../lib/tokenStore'
+import { useSeo } from '../lib/useSeo'
 
 export default function LoginPage() {
+  useSeo({
+    title: 'Log in to Kiosq',
+    description: 'Log in to your Kiosq store.',
+    path: '/login',
+    noindex: true,
+  })
   const navigate = useNavigate()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')

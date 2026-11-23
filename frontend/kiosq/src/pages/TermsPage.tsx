@@ -1,7 +1,13 @@
 import LegalLayout, { Bullets, Section } from '../components/LegalLayout'
 import { SUPPORT_EMAIL } from '../lib/config'
+import { useSeo } from '../lib/useSeo'
 
 export default function TermsPage() {
+  useSeo({
+    title: 'Terms of Service | Kiosq',
+    description: 'The terms for sellers and buyers who use Kiosq: how orders, escrow, fees, payouts and disputes work.',
+    path: '/terms',
+  })
   return (
     <LegalLayout title="Terms of Service" updated="21 November 2026">
       <p>

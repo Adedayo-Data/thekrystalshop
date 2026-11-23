@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /admin
+Disallow: /orders/
+Disallow: /auth/
+Disallow: /login
+
+Sitemap: https://usekiosq.shop/sitemap.xml
