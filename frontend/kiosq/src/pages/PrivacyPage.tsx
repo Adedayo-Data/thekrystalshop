@@ -35,6 +35,7 @@ export default function PrivacyPage() {
           items={[
             'Basic technical data such as IP address and device or browser type, used for security and to limit abuse.',
             'Anonymous visit counts for product links: a random ID kept in your browser, with the product and the day. It holds no name, phone number or IP address.',
+            'A short source tag from the link a seller signed up through, if there was one, so we know which communities our sellers come from.',
             'Records of what happened to each order (for example paid, dispatched, delivered), for accuracy and disputes.',
           ]}
         />

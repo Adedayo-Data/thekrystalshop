@@ -1,11 +1,13 @@
 import { getApiBaseUrl } from '../lib/config'
+import { getRef } from '../lib/ref'
 
 /**
  * Starts Google sign-in by navigating to our API, which redirects to Google. No Google script is loaded in the
  * page, so the strict CSP stays as it is.
  */
 export default function GoogleButton({ label = 'Continue with Google' }: { label?: string }) {
-  const href = `${getApiBaseUrl() ?? ''}/api/v1/auth/google/start`
+  const ref = getRef()
+  const href = `${getApiBaseUrl() ?? ''}/api/v1/auth/google/start${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`
   return (
     <a
       href={href}

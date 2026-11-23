@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { listActivity, listDisputes, listPayouts, markPayoutPaid, resolveDispute, unlockPin } from '../api/admin'
+import { listActivity, listDisputes, listSources, listPayouts, markPayoutPaid, resolveDispute, unlockPin } from '../api/admin'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Card from '../components/Card'
@@ -46,6 +46,7 @@ export default function AdminPage() {
   const payouts = usePolledAsync(() => listPayouts())
   const disputes = usePolledAsync(() => listDisputes())
   const activity = usePolledAsync(() => listActivity())
+  const sources = usePolledAsync(() => listSources())
   const [refs, setRefs] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState<Pending | null>(null)
@@ -185,6 +186,51 @@ export default function AdminPage() {
           {message.text}
         </p>
       ) : null}
+
+      <section className="flex flex-col gap-3" aria-labelledby="sources-h">
+        <h2 id="sources-h" className="text-xl font-bold">
+          Signups by source
+        </h2>
+        <p className="text-sm text-ink-soft">
+          Sellers grouped by the ?ref= tag in the link they signed up from, for example kiosq link ending in
+          ?ref=ada. Each column counts sellers.
+        </p>
+        {sources.state.status === 'loading' ? <LoadingState message="Loading sources" /> : null}
+        {sources.state.status === 'error' ? (
+          <ErrorState error={sources.state.error} onRetry={sources.reload} />
+        ) : null}
+        {sources.state.status === 'ready' && sources.state.data.length === 0 ? (
+          <EmptyState title="No signups yet" text="Sellers show here once they sign up." />
+        ) : null}
+        {sources.state.status === 'ready' && sources.state.data.length > 0 ? (
+          <div className="overflow-x-auto rounded-card border-2 border-ink bg-card">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="border-b-2 border-ink bg-paper">
+                  <th className="p-2">Source</th>
+                  <th className="p-2 text-center">Signed up</th>
+                  <th className="p-2 text-center">Added a product</th>
+                  <th className="p-2 text-center">Got visitors</th>
+                  <th className="p-2 text-center">Paid order</th>
+                  <th className="p-2 text-center">Completed deal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sources.state.data.map((r) => (
+                  <tr key={r.source} className="border-b border-rule">
+                    <td className="p-2 font-bold">{r.source}</td>
+                    <td className="p-2 text-center font-bold">{r.signups}</td>
+                    <td className="p-2 text-center">{r.withProduct}</td>
+                    <td className="p-2 text-center">{r.withVisits}</td>
+                    <td className="p-2 text-center">{r.withPaidOrder}</td>
+                    <td className="p-2 text-center">{r.withCompletedDeal}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="activity-h">
         <h2 id="activity-h" className="text-xl font-bold">

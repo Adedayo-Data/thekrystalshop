@@ -27,6 +27,8 @@ export interface RegisterRequest {
   email: string
   whatsappPhone: string
   password: string
+  /** Short tag from a ?ref= link. Optional. */
+  ref?: string
 }
 
 /** identifier is an email or a phone number. */
@@ -360,4 +362,14 @@ export interface ActivityRow {
   buyTapsAll: number
   ordersCreated: number
   ordersPaid: number
+}
+
+/** GET /api/v1/admin/sources. Sellers grouped by the ?ref= tag they signed up with. */
+export interface SourceRow {
+  source: string
+  signups: number
+  withProduct: number
+  withVisits: number
+  withPaidOrder: number
+  withCompletedDeal: number
 }

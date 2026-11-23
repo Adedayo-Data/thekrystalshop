@@ -8,6 +8,7 @@ import GoogleButton from '../components/GoogleButton'
 import Field from '../components/Field'
 import Logo from '../components/Logo'
 import { messageFor } from '../lib/errors'
+import { getRef } from '../lib/ref'
 import tokenStore from '../lib/tokenStore'
 
 type FieldErrors = Partial<Record<'fullName' | 'storeName' | 'email' | 'whatsappPhone' | 'password', string>>
@@ -31,6 +32,7 @@ export default function SignupPage() {
       email: email.trim(),
       whatsappPhone: whatsappPhone.trim(),
       password,
+      ...(getRef() ? { ref: getRef() as string } : {}),
     }
     const next: FieldErrors = {}
     if (!body.fullName) next.fullName = 'Enter your full name'
