@@ -129,9 +129,24 @@ class PaymentWebhookIntegrationIT extends AbstractPostgresIT {
         flutterwave.failWith(ref);
 
         mvc.perform(get("/api/v1/orders/{id}", id).header(TokenService.HEADER, "tok-unavail"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.code").value("PAYMENT_VERIFICATION_UNAVAILABLE"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("CREATED"))
+                .andExpect(jsonPath("$.paymentCheck").value("UNKNOWN"));
 
+        assertThat(state(id)).isEqualTo("CREATED");
+        assertThat(count("SELECT count(*) FROM ledger_entries")).isZero();
+    }
+
+    @Test
+    void orderPageShowsAnUnpaidOrderWhenFlutterwaveHasNoPaymentForIt() throws Exception {
+        UUID id = UUID.randomUUID();
+        String ref = insertOrder(id, "CREATED", "KQ-" + id, "tok-unpaid");
+        flutterwave.respondNotFound(ref);
+        mvc.perform(get("/api/v1/orders/{id}", id).header(TokenService.HEADER, "tok-unpaid"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("CREATED"))
+                .andExpect(jsonPath("$.paymentCheck").value("NOT_PAID"))
+                .andExpect(jsonPath("$.deliveryPin").doesNotExist());
         assertThat(state(id)).isEqualTo("CREATED");
         assertThat(count("SELECT count(*) FROM ledger_entries")).isZero();
     }
@@ -144,7 +159,8 @@ class PaymentWebhookIntegrationIT extends AbstractPostgresIT {
         flutterwave.failWith(ref);
 
         mvc.perform(get("/api/v1/orders/{id}", id).header(TokenService.HEADER, "tok-timeout"))
-                .andExpect(status().isServiceUnavailable());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paymentCheck").value("UNKNOWN"));
 
         assertThat(state(id)).isEqualTo("CREATED");
         assertThat(count("SELECT count(*) FROM orders WHERE pin_ciphertext IS NOT NULL")).isZero();

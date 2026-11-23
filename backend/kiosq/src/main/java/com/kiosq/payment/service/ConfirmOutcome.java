@@ -24,6 +24,9 @@ public sealed interface ConfirmOutcome {
     /** Flutterwave reported something other than the expected payment. The order stays CREATED. */
     record NotConfirmed(UUID orderId) implements ConfirmOutcome {}
 
+    /** Flutterwave has no transaction for the reference: the buyer never started paying. The order is unchanged. */
+    record NoPaymentFound(UUID orderId) implements ConfirmOutcome {}
+
     /** Flutterwave could not be reached or gave an unusable answer. The order is unchanged. */
     record Unavailable(UUID orderId) implements ConfirmOutcome {}
 

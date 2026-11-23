@@ -11,6 +11,7 @@ import com.kiosq.order.service.OrderStateMachine;
 import com.kiosq.order.service.TransitionDetails;
 import com.kiosq.payment.client.FlutterwaveClient;
 import com.kiosq.payment.client.PaymentVerificationException;
+import com.kiosq.payment.client.TransactionNotFoundException;
 import com.kiosq.payment.client.VerifyResult;
 import com.kiosq.security.crypto.PinCrypto;
 import com.kiosq.security.crypto.PinService;
@@ -106,6 +107,8 @@ public class PaymentConfirmationService {
         VerifyResult reported;
         try {
             reported = flutterwaveClient.verify(reference);
+        } catch (TransactionNotFoundException e) {
+            return new ConfirmOutcome.NoPaymentFound(order.getId());
         } catch (PaymentVerificationException e) {
             log.warn("Payment verification unavailable for order {}", order.getId());
             return new ConfirmOutcome.Unavailable(order.getId());

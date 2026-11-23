@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Builds the buyer's order view. For a CREATED order that has a payment reference it first checks the payment
- * with Flutterwave, because the free server may have slept through the webhook.
+ * with Flutterwave, because the free server may have slept through the webhook. It never fails because of that
+ * check: an unpaid order still returns its details, with a {@code paymentCheck} hint for the page.
  */
 @Service
 public class OrderViewService {
@@ -52,22 +53,31 @@ public class OrderViewService {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
 
-        if (order.getState() == OrderState.CREATED && order.getPaymentReference() != null) {
-            ConfirmOutcome outcome = confirmationService.confirmForOrder(
-                    order.getId(), order.getPaymentReference(), PaymentConfirmationService.Source.ORDER_PAGE);
-            switch (outcome) {
-                case ConfirmOutcome.Unavailable u -> throw new ApiException(ErrorCode.PAYMENT_VERIFICATION_UNAVAILABLE);
-                case ConfirmOutcome.NotConfirmed n -> throw new ApiException(ErrorCode.PAYMENT_NOT_CONFIRMED);
-                case ConfirmOutcome.ReferenceInUse r -> throw new ApiException(ErrorCode.PAYMENT_REFERENCE_IN_USE);
-                case ConfirmOutcome.NotFound nf -> throw new ApiException(ErrorCode.NOT_FOUND);
-                default -> { }
+        String paymentCheck = null;
+        if (order.getState() == OrderState.CREATED) {
+            paymentCheck = "NOT_PAID";
+            if (order.getPaymentReference() != null) {
+                ConfirmOutcome outcome = confirmationService.confirmForOrder(
+                        order.getId(), order.getPaymentReference(), PaymentConfirmationService.Source.ORDER_PAGE);
+                switch (outcome) {
+                    // The buyer may have paid and we could not tell, so the page asks them to check again.
+                    case ConfirmOutcome.Unavailable u -> paymentCheck = "UNKNOWN";
+                    case ConfirmOutcome.NotConfirmed n -> paymentCheck = "UNKNOWN";
+                    case ConfirmOutcome.NoPaymentFound n -> paymentCheck = "NOT_PAID";
+                    case ConfirmOutcome.ReferenceInUse r -> throw new ApiException(ErrorCode.PAYMENT_REFERENCE_IN_USE);
+                    case ConfirmOutcome.NotFound nf -> throw new ApiException(ErrorCode.NOT_FOUND);
+                    default -> paymentCheck = null;
+                }
+                order = orderRepository.findById(orderId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+                if (order.getState() != OrderState.CREATED) {
+                    paymentCheck = null;
+                }
             }
-            order = orderRepository.findById(orderId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         }
-        return toView(order);
+        return toView(order, paymentCheck);
     }
 
-    private OrderView toView(Order order) {
+    private OrderView toView(Order order, String paymentCheck) {
         OrderState state = order.getState();
         String pin = (state == OrderState.PAID || state == OrderState.DISPATCHED) && order.hasPin()
                 ? pinService.revealToBuyer(order)
@@ -79,6 +89,7 @@ public class OrderViewService {
                 order.getDispatchedAt(), order.getDeliveredAt(), order.getInspectionDeadline(), pin,
                 info == null ? null : info.productName(),
                 info == null ? null : info.productImageUrl(),
-                info == null ? null : info.sellerStoreName());
+                info == null ? null : info.sellerStoreName(),
+                paymentCheck);
     }
 }

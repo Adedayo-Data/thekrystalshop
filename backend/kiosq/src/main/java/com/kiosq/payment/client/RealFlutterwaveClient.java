@@ -76,6 +76,9 @@ public class RealFlutterwaveClient implements FlutterwaveClient {
                     .retrieve()
                     .body(String.class);
         } catch (RestClientResponseException e) {
+            if (isNoTransactionReply(e)) {
+                throw new TransactionNotFoundException("Flutterwave has no transaction for this reference");
+            }
             throw new PaymentVerificationException("Flutterwave rejected the verify request (HTTP "
                     + e.getStatusCode().value() + ")");
         } catch (ResourceAccessException e) {
@@ -84,6 +87,20 @@ public class RealFlutterwaveClient implements FlutterwaveClient {
             throw new PaymentVerificationException("Flutterwave verify request failed");
         }
         return parseVerifyReply(reply);
+    }
+
+    /** True for the 4xx reply Flutterwave sends when no payment was ever started for the reference. */
+    static boolean isNoTransactionReply(RestClientResponseException e) {
+        int status = e.getStatusCode().value();
+        if (status != 400 && status != 404) {
+            return false;
+        }
+        String body = e.getResponseBodyAsString();
+        if (body == null) {
+            return false;
+        }
+        String lower = body.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("no transaction") || lower.contains("no ref cache");
     }
 
     /** Parses a verify reply into a {@link VerifyResult}; any defect throws {@link PaymentVerificationException}. */

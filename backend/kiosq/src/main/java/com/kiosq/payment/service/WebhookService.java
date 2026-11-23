@@ -83,6 +83,7 @@ public class WebhookService {
             case ConfirmOutcome.AlreadyProcessed ignored -> { }
             case ConfirmOutcome.Flagged ignored -> { }
             case ConfirmOutcome.NotConfirmed ignored -> { }
+            case ConfirmOutcome.NoPaymentFound ignored -> { }
         }
     }
 

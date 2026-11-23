@@ -22,6 +22,9 @@ public class StubFlutterwaveClient implements FlutterwaveClient {
     /** Marker for a configured verify failure. */
     private record VerifyFailure() {}
 
+    /** Marker for a reference Flutterwave has never seen, as for a checkout the buyer never opened. */
+    private record VerifyNotFound() {}
+
     private final Map<String, Object> verifyConfig = new ConcurrentHashMap<>();
     private final Map<String, Object> initiateConfig = new ConcurrentHashMap<>();
     private final List<InitiateCall> initiateCalls = new CopyOnWriteArrayList<>();
@@ -32,6 +35,10 @@ public class StubFlutterwaveClient implements FlutterwaveClient {
 
     public void respondWith(String reference, VerifyResult result) {
         verifyConfig.put(reference, result);
+    }
+
+    public void respondNotFound(String reference) {
+        verifyConfig.put(reference, new VerifyNotFound());
     }
 
     public void failWith(String reference) {
@@ -106,6 +113,9 @@ public class StubFlutterwaveClient implements FlutterwaveClient {
         Object configured = verifyConfig.get(paymentReference);
         if (configured instanceof VerifyResult result) {
             return result;
+        }
+        if (configured instanceof VerifyNotFound) {
+            throw new TransactionNotFoundException("No transaction for this reference");
         }
         if (configured instanceof VerifyFailure) {
             throw new PaymentVerificationException("Stub verification failure");
