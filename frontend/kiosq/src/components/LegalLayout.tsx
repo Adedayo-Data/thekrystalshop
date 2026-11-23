@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import CookieChoicesButton from './CookieChoicesButton'
 import Logo from './Logo'
 import { SUPPORT_EMAIL } from '../lib/config'
 
@@ -37,6 +38,8 @@ export default function LegalLayout({ title, updated, children }: LegalLayoutPro
           <a className="font-bold text-ink underline" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>
+          {' · '}
+          <CookieChoicesButton />
         </p>
       </main>
     </div>

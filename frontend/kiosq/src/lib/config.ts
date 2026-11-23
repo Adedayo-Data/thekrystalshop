@@ -9,8 +9,8 @@ export const WATERMARK_LABEL = 'Protected by Kiosq'
 export const SITE_HOST = 'usekiosq.shop'
 /** The public address used in canonical links and social previews. */
 export const SITE_URL = 'https://usekiosq.shop'
-/** Google Tag Manager container. Public by design. Loaded only on the pages listed in googleAnalytics.ts. */
-export const GTM_ID = 'GTM-KBR5BNL4'
+/** Google Analytics measurement ID. Public by design. Loaded only after consent, on the pages listed in googleAnalytics.ts. */
+export const GA_MEASUREMENT_ID = 'G-GWBRZHQF4B'
 /** Where buyers and sellers write for help. */
 export const SUPPORT_EMAIL = 'support@usekiosq.shop'
 

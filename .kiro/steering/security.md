@@ -20,7 +20,7 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - On any 401, clear the token and go to login. On 403, show a plain "not allowed" message and do not retry.
 - Never decide authorization in the UI from a decoded token. Decoding is for showing "expires soon" only. The server decides.
 - Logout clears the token. There are no refresh tokens or revocation in the MVP.
-- Because tokens sit in web storage, XSS is the main risk: no `dangerouslySetInnerHTML`, no `eval`, no third-party scripts except Google Tag Manager and Google Analytics (see Analytics and SEO), strict CSP (below), render all user text as text.
+- Because tokens sit in web storage, XSS is the main risk: no `dangerouslySetInnerHTML`, no `eval`, no third-party scripts except Google Analytics (see Analytics and SEO), strict CSP (below), render all user text as text.
 
 ## X-Order-Token (buyer)
 - The API returns the token once, when the order is created. Keep it in localStorage under `kiosq.order.<orderId>`. The buyer leaves for Flutterwave and comes back to `/orders/<orderId>`, so it must survive a full page navigation.
@@ -81,7 +81,7 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - Google accounts have no password. Their `whatsappPhone` can be empty until they fill in the profile.
 
 ## Analytics and SEO
-- Google Tag Manager (`GTM_ID` in `src/lib/config.ts`) is the one approved third-party script. `src/lib/googleAnalytics.ts` loads it only on `/`, `/terms`, `/privacy`, `/p/*` and `/s/*`, reports only the page path, and reloads the page when a visitor moves to any other page so the script is gone before login, signup, order, seller or admin pages. The CSP allows Google's domains for it. Whoever can edit the GTM container can run code on those pages, so keep container access to a few trusted people and add no custom HTML tags.
+- Google Analytics (`GA_MEASUREMENT_ID` in `src/lib/config.ts`, loaded with gtag.js, no Tag Manager container) is the one approved third-party script. It loads only after the visitor accepts the cookie banner (`src/lib/consent.ts`, `CookieBanner`), only on `/`, `/terms`, `/privacy`, `/p/*` and `/s/*`, with ad personalisation and Google signals off, and it reports only the page path. When a visitor moves to any other page it reloads the page so the script is gone before login, signup, order, seller or admin pages. A "Cookie choices" link lets visitors change their answer. The CSP allows Google's domains for it.
 - Vercel Web Analytics is the only analytics. It is cookieless and its script loads from our own origin (`/_vercel/insights`), so the CSP stays `script-src 'self'`. `src/lib/analytics.ts` drops order, admin and auth pages, strips the query string and fragment, and replaces ids under `/app`. Never add `track()` events that carry a PIN, token, price floor or personal data.
 - Public pages set their own title, description, canonical and share tags with `useSeo`. Private pages (login, auth callback, 404, order, seller app, admin) are `noindex`, and `robots.txt` disallows `/app`, `/admin`, `/orders/`, `/auth/` and `/login`.
 - Link previews from apps that do not run scripts (WhatsApp) read only the fixed tags in `index.html`.

@@ -1,7 +1,8 @@
-import { Component, useEffect, useRef } from 'react'
+import { Component, useEffect } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { setAuthFailureHandler } from './api/client'
+import CookieBanner from './components/CookieBanner'
 import DevConfigError from './components/DevConfigError'
 import RedirectIfSignedIn from './components/RedirectIfSignedIn'
 import RequireAdmin from './components/RequireAdmin'
@@ -59,15 +60,13 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 export default function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const firstPage = useRef(true)
 
   useEffect(() => {
     captureRef()
   }, [])
 
   useEffect(() => {
-    onRouteChange(pathname, firstPage.current)
-    firstPage.current = false
+    onRouteChange(pathname)
   }, [pathname])
 
   useEffect(() => {
@@ -86,6 +85,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <CookieBanner />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route element={<RedirectIfSignedIn />}>

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import CookieChoicesButton from "../components/CookieChoicesButton";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { SUPPORT_EMAIL, WATERMARK_LABEL } from "../lib/config";
@@ -243,6 +244,7 @@ export default function LandingPage() {
           <Link to="/privacy" className="underline">
             Privacy Policy
           </Link>
+          <CookieChoicesButton />
         </p>
       </footer>
     </div>
