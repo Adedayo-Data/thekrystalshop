@@ -28,6 +28,7 @@ public class GoogleAuthController {
 
     private static final Logger log = LoggerFactory.getLogger(GoogleAuthController.class);
     private static final String STATE_COOKIE = "kiosq_oauth_state";
+    private static final String REF_COOKIE = "kiosq_ref";
     private static final String COOKIE_PATH = "/api/v1/auth/google";
 
     private final GoogleAuthService google;
@@ -40,7 +41,8 @@ public class GoogleAuthController {
     }
 
     @GetMapping("/start")
-    public void start(HttpServletResponse response) throws IOException {
+    public void start(@RequestParam(value = "ref", required = false) String ref,
+                      HttpServletResponse response) throws IOException {
         if (!google.enabled()) {
             response.sendRedirect(failureUrl());
             return;
@@ -48,6 +50,11 @@ public class GoogleAuthController {
         String state = google.newState();
         response.addHeader("Set-Cookie", STATE_COOKIE + "=" + state + "; Max-Age=600; Path=" + COOKIE_PATH
                 + "; HttpOnly; Secure; SameSite=Lax");
+        String cleanRef = com.kiosq.common.SignupSource.clean(ref);
+        if (cleanRef != null) {
+            response.addHeader("Set-Cookie", REF_COOKIE + "=" + cleanRef + "; Max-Age=600; Path=" + COOKIE_PATH
+                    + "; HttpOnly; Secure; SameSite=Lax");
+        }
         response.sendRedirect(google.authorizeUrl(state));
     }
 
@@ -56,12 +63,12 @@ public class GoogleAuthController {
                          @RequestParam(value = "state", required = false) String state,
                          HttpServletRequest request, HttpServletResponse response) throws IOException {
         clearStateCookie(response);
-        if (code == null || state == null || !sameValue(state, readStateCookie(request))) {
+        if (code == null || state == null || !sameValue(state, readCookie(request, STATE_COOKIE))) {
             response.sendRedirect(failureUrl());
             return;
         }
         try {
-            String oneTime = google.completeLogin(code);
+            String oneTime = google.completeLogin(code, readCookie(request, REF_COOKIE));
             response.sendRedirect(frontendOrigin + "/auth/google#code=" + oneTime);
         } catch (RuntimeException e) {
             log.warn("Google sign-in failed: {}", e.getClass().getSimpleName());
@@ -79,12 +86,12 @@ public class GoogleAuthController {
         return frontendOrigin + "/login#error=google";
     }
 
-    private static String readStateCookie(HttpServletRequest request) {
+    private static String readCookie(HttpServletRequest request, String name) {
         if (request.getCookies() == null) {
             return null;
         }
         for (Cookie c : request.getCookies()) {
-            if (STATE_COOKIE.equals(c.getName())) {
+            if (name.equals(c.getName())) {
                 return c.getValue();
             }
         }
@@ -97,6 +104,8 @@ public class GoogleAuthController {
 
     private static void clearStateCookie(HttpServletResponse response) {
         response.addHeader("Set-Cookie", STATE_COOKIE + "=; Max-Age=0; Path=" + COOKIE_PATH
+                + "; HttpOnly; Secure; SameSite=Lax");
+        response.addHeader("Set-Cookie", REF_COOKIE + "=; Max-Age=0; Path=" + COOKIE_PATH
                 + "; HttpOnly; Secure; SameSite=Lax");
     }
 }

@@ -92,6 +92,10 @@ public class AuthService {
         }
 
         Seller seller = accounts.create(fullName, storeName, email, phone, encoder.encode(password));
+        String ref = StrictJson.text(body.get("ref")).orElse(null);
+        if (com.kiosq.common.SignupSource.clean(ref) != null) {
+            accounts.recordSignupSource(seller.getId(), ref);
+        }
         return SellerAuthResponse.of(jwt.issue(seller.getId(), JwtIssuer.Role.SELLER), SellerProfile.from(seller));
     }
 

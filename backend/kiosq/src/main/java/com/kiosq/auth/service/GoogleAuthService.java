@@ -93,7 +93,7 @@ public class GoogleAuthService {
     }
 
     /** Exchanges Google's code, finds or creates the seller and returns a one-time code for the frontend. */
-    public String completeLogin(String googleCode) {
+    public String completeLogin(String googleCode, String ref) {
         JsonNode token = postForm(TOKEN_URI, "code=" + enc(googleCode)
                 + "&client_id=" + enc(clientId)
                 + "&client_secret=" + enc(clientSecret)
@@ -108,8 +108,11 @@ public class GoogleAuthService {
         if (email == null || !info.path("email_verified").asBoolean(false)) {
             throw new ApiException(ErrorCode.UNAUTHORIZED, "Google sign-in failed.");
         }
-        Seller seller = sellers.findByEmailLower(email).orElseGet(() ->
-                create(email, info.path("name").asText(""), info.path("given_name").asText("")));
+        Seller seller = sellers.findByEmailLower(email).orElseGet(() -> {
+            Seller created = create(email, info.path("name").asText(""), info.path("given_name").asText(""));
+            accounts.recordSignupSource(created.getId(), ref);
+            return created;
+        });
         return issueCode(seller.getId());
     }
 

@@ -68,6 +68,15 @@ public class SellerAccountService {
         }
     }
 
+    /** Saves the ?ref= tag for a new seller. A missing or invalid tag does nothing. */
+    public void recordSignupSource(UUID sellerId, String rawSource) {
+        String source = com.kiosq.common.SignupSource.clean(rawSource);
+        if (source == null) {
+            return;
+        }
+        tx.executeWithoutResult(status -> sellers.updateSignupSource(sellerId, source));
+    }
+
     private static Seller newSeller(String fullName, String storeName, String email, String phone,
                                     String passwordHash, String slug) {
         Seller seller = new Seller(UUID.randomUUID(), email, passwordHash, fullName, storeName, phone);
