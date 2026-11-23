@@ -164,6 +164,11 @@ export interface OrderView {
   productImageUrl?: string
   /** Current store name of the seller. Omitted when missing. */
   sellerStoreName?: string
+  /**
+   * Only while CREATED. NOT_PAID: no payment was started or found. UNKNOWN: the payment could not be confirmed
+   * either way, so the buyer may have paid.
+   */
+  paymentCheck?: 'NOT_PAID' | 'UNKNOWN'
 }
 
 export type DisputeReason = 'NOT_DELIVERED_OR_DELAYED' | 'NOT_AS_DESCRIBED' | 'DAMAGED' | 'OTHER'

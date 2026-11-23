@@ -16,6 +16,7 @@ import ReceiptLinkCard from "../components/ReceiptLinkCard";
 import RecoverAccess from "../components/RecoverAccess";
 import ReportIssueSheet from "../components/ReportIssueSheet";
 import StatusBadge from "../components/StatusBadge";
+import UnpaidOrderCard from "../components/UnpaidOrderCard";
 import { SUPPORT_EMAIL } from "../lib/config";
 import { messageFor } from "../lib/errors";
 import { readTokenFromLocation } from "../lib/orderToken";
@@ -117,9 +118,6 @@ export default function OrderPage() {
         <RecoverAccess orderId={orderId} onRecovered={recovered} tokenRejected state={lastState} />,
       );
     }
-    if (err.code === "PAYMENT_NOT_CONFIRMED") {
-      return shell(<NotConfirmed onCheck={reload} />);
-    }
     return shell(<ErrorState error={err} onRetry={reload} />);
   }
 
@@ -162,7 +160,9 @@ export default function OrderPage() {
         ) : null}
       </Card>
 
-      {state === "CREATED" ? <NotConfirmed onCheck={reload} /> : null}
+      {state === "CREATED" ? (
+        <UnpaidOrderCard orderId={orderId} view={view} now={now} onCheck={reload} />
+      ) : null}
 
       <PinCard state={state} pin={view.deliveryPin} />
 
@@ -250,17 +250,5 @@ export default function OrderPage() {
         }}
       />
     </>,
-  );
-}
-
-function NotConfirmed({ onCheck }: { onCheck: () => void }) {
-  return (
-    <Card className="flex flex-col gap-3">
-      <p className="text-base font-bold">We have not confirmed your payment yet.</p>
-      <p className="text-sm text-ink-soft">If you just paid, wait a moment and check again.</p>
-      <Button variant="secondary" onClick={onCheck}>
-        Check again
-      </Button>
-    </Card>
   );
 }
