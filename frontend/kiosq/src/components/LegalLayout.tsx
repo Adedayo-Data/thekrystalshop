@@ -15,9 +15,7 @@ export default function LegalLayout({ title, updated, children }: LegalLayoutPro
   return (
     <div className="min-h-dvh bg-paper">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-4 md:px-8">
-        <Link to="/" aria-label="Kiosq home">
-          <Logo size="md" />
-        </Link>
+        <Logo size="md" />
         <nav className="flex gap-4 text-sm font-bold">
           <Link to="/terms" className="underline">
             Terms

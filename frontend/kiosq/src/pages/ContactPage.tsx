@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { sendContactMessage } from '../api/support'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
@@ -64,9 +64,7 @@ export default function ContactPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-6 md:py-10">
       <header className="flex items-center justify-between">
-        <Link to="/" aria-label="Kiosq home">
-          <Logo size="md" />
-        </Link>
+        <Logo size="md" />
       </header>
       <h1 className="text-3xl font-extrabold tracking-tight">Message us</h1>
       <p className="text-base text-ink-soft">

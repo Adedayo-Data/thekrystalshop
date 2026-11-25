@@ -244,7 +244,7 @@ export default function LandingPage() {
           <Link to="/privacy" className="underline">
             Privacy Policy
           </Link>
-          <CookieChoicesButton />
+          <CookieChoicesButton label="Cookies" />
         </p>
       </footer>
     </div>
