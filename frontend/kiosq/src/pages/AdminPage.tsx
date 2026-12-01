@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { listActivity, listDisputes, listSources, listPayouts, markPayoutPaid, resolveDispute, unlockPin } from '../api/admin'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
@@ -171,9 +171,17 @@ export default function AdminPage() {
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Admin</h1>
-        <Button variant="secondary" onClick={logout}>
-          Log out
-        </Button>
+        <div className="flex gap-2">
+          <Link
+            to="/admin/email"
+            className="inline-flex min-h-12 items-center rounded-full border-2 border-ink bg-card px-6 font-bold"
+          >
+            Email sellers
+          </Link>
+          <Button variant="secondary" onClick={logout}>
+            Log out
+          </Button>
+        </div>
       </header>
 
       {message ? (

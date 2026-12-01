@@ -12,6 +12,7 @@ import { onRouteChange } from './lib/googleAnalytics'
 import { captureRef } from './lib/ref'
 import AddProductsPage from './pages/AddProductsPage'
 import AdminLoginPage from './pages/AdminLoginPage'
+import AdminEmailPage from './pages/AdminEmailPage'
 import AdminPage from './pages/AdminPage'
 import ContactPage from './pages/ContactPage'
 import EditProductPage from './pages/EditProductPage'
@@ -113,6 +114,7 @@ export default function App() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/email" element={<AdminEmailPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

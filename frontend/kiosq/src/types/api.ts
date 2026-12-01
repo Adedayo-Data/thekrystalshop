@@ -378,3 +378,34 @@ export interface SourceRow {
   withPaidOrder: number
   withCompletedDeal: number
 }
+
+// ---------- Admin: seller emails ----------
+
+/** POST /api/v1/admin/campaigns and /campaigns/test. */
+export interface CampaignRequest {
+  subject: string
+  html: string
+}
+
+/** GET /api/v1/admin/campaigns. status is SENDING or COMPLETED. */
+export interface CampaignView {
+  id: string
+  subject: string
+  status: string
+  recipientCount: number
+  sentCount: number
+  failedCount: number
+  pendingCount: number
+  createdAt: string
+  completedAt?: string
+}
+
+/** GET /api/v1/admin/campaigns/audience. */
+export interface AudienceView {
+  sellerCount: number
+}
+
+/** POST /api/v1/admin/campaigns/test. */
+export interface TestSendResponse {
+  sentTo: string
+}
