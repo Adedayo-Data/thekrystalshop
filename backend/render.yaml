@@ -57,6 +57,9 @@ services:
         sync: false
       - key: MAIL_FROM
         value: "Kiosq <notifications@usekiosq.shop>"
+      # Sender of admin email campaigns. Sellers who reply write to this address, so it must be a real mailbox.
+      - key: CAMPAIGN_MAIL_FROM
+        value: "Dayo from Kiosq <dayo@usekiosq.shop>"
       # First admin account, created on startup when no admin exists. Render asks for these on first deploy.
       - key: INITIAL_ADMIN_EMAIL
         sync: false

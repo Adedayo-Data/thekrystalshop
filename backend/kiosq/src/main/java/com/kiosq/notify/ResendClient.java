@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Sends one email through Resend and reports the outcome. Never throws for a delivery problem, and never logs the
+ * Sends one campaign email through Resend and reports the outcome. Never throws for a delivery problem, and never logs the
  * API key, the recipient address or the message body.
  */
 @Component
@@ -44,10 +44,12 @@ public class ResendClient {
 
     public ResendClient(ObjectMapper mapper,
                         @Value("${kiosq.mail.resend-api-key:}") String apiKey,
-                        @Value("${kiosq.mail.from:Kiosq <notifications@usekiosq.shop>}") String from) {
+                        @Value("${kiosq.mail.from:Kiosq <notifications@usekiosq.shop>}") String from,
+                        @Value("${kiosq.mail.campaign-from:}") String campaignFrom) {
         this.mapper = mapper;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
-        this.from = from;
+        // Campaign emails come from CAMPAIGN_MAIL_FROM. Replies go to that address. MAIL_FROM is the fallback.
+        this.from = campaignFrom == null || campaignFrom.isBlank() ? from : campaignFrom.trim();
     }
 
     public boolean isConfigured() {
