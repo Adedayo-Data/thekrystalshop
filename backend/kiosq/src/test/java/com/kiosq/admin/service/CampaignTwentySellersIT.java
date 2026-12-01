@@ -42,7 +42,7 @@ class CampaignTwentySellersIT extends AbstractPostgresIT {
     private AdminPrincipal admin;
     private final List<Sent> sent = new CopyOnWriteArrayList<>();
 
-    private record Sent(String to, String html, String key) {
+    private record Sent(String to, String subject, String html, String key) {
     }
 
     @BeforeEach
@@ -53,20 +53,20 @@ class CampaignTwentySellersIT extends AbstractPostgresIT {
         admin = new AdminPrincipal(adminId);
         for (int i = 1; i <= SELLERS; i++) {
             jdbc.update("INSERT INTO sellers (id, email, password_hash, display_name, store_name) "
-                    + "VALUES (?, ?, 'h', ?, ?)", UUID.randomUUID(), "seller" + i + "@example.com", "Seller " + i,
+                    + "VALUES (?, ?, 'h', ?, ?)", UUID.randomUUID(), "seller" + i + "@example.com", "Ada" + i + " Obi",
                     "Store " + i);
         }
         when(resend.isConfigured()).thenReturn(true);
     }
 
     private CampaignRequest request() {
-        return new CampaignRequest("Hello from Kiosq", "<p>Hi {{storeName}}, thanks for joining.</p>");
+        return new CampaignRequest("Happy New Month, {{name}}!", "<p>Hi {{name}}, welcome {{storeName}}.</p>");
     }
 
     @Test
     void twentySellersAllGetTheEmailExactlyOnce() {
         when(resend.send(anyString(), anyString(), anyString(), anyString(), anyString())).thenAnswer(inv -> {
-            sent.add(new Sent(inv.getArgument(0), inv.getArgument(2), inv.getArgument(4)));
+            sent.add(new Sent(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2), inv.getArgument(4)));
             return new ResendClient.Result(true, false, null);
         });
 
@@ -82,7 +82,8 @@ class CampaignTwentySellersIT extends AbstractPostgresIT {
         assertThat(sent).hasSize(SELLERS);
         assertThat(sent.stream().map(Sent::to).collect(java.util.stream.Collectors.toSet())).hasSize(SELLERS);
         assertThat(sent.stream().map(Sent::key).collect(java.util.stream.Collectors.toSet())).hasSize(SELLERS);
-        assertThat(sent).allSatisfy(s -> assertThat(s.html()).doesNotContain("{{storeName}}").contains("Store "));
+        assertThat(sent).allSatisfy(s -> assertThat(s.html()).doesNotContain("{{storeName}}").contains("Store ").contains("Hi Ada"));
+        assertThat(sent).allSatisfy(s -> assertThat(s.subject()).matches("Happy New Month, Ada\\d+!"));
 
         CampaignView done = service.list().get(0);
         assertThat(done.status()).isEqualTo("COMPLETED");
@@ -106,7 +107,7 @@ class CampaignTwentySellersIT extends AbstractPostgresIT {
             if (to.equals("seller2@example.com") && rateLimitedOnce.compareAndSet(false, true)) {
                 return new ResendClient.Result(false, true, "HTTP 429"); // rate limited: try again later
             }
-            sent.add(new Sent(to, inv.getArgument(2), inv.getArgument(4)));
+            sent.add(new Sent(to, inv.getArgument(1), inv.getArgument(2), inv.getArgument(4)));
             return new ResendClient.Result(true, false, null);
         });
 

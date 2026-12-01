@@ -54,9 +54,10 @@ public class CampaignService {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
         String to = emails.get(0);
-        ResendClient.Result result = resend.send(to, "[Test] " + valid.subject(),
-                CampaignEmailRenderer.html(valid.html(), "Your store", supportEmail),
-                CampaignEmailRenderer.text(valid.html(), "Your store"), null);
+        ResendClient.Result result = resend.send(to,
+                "[Test] " + CampaignEmailRenderer.subject(valid.subject(), "Your store", "Your name"),
+                CampaignEmailRenderer.html(valid.html(), "Your store", "Your name", supportEmail),
+                CampaignEmailRenderer.text(valid.html(), "Your store", "Your name"), null);
         if (!result.ok()) {
             throw new ApiException(ErrorCode.INTERNAL_ERROR, "The test email was not sent (" + result.detail() + ").");
         }
@@ -79,8 +80,8 @@ public class CampaignService {
         jdbc.update("INSERT INTO email_campaigns (id, subject, html_body, created_by) VALUES (?, ?, ?, ?)",
                 id, valid.subject(), valid.html(), admin.id());
         int recipients = jdbc.update("""
-                INSERT INTO email_campaign_recipients (campaign_id, seller_id, email, store_name)
-                SELECT CAST(? AS uuid), s.id, s.email, s.store_name FROM sellers s ORDER BY s.created_at
+                INSERT INTO email_campaign_recipients (campaign_id, seller_id, email, store_name, display_name)
+                SELECT CAST(? AS uuid), s.id, s.email, s.store_name, s.display_name FROM sellers s ORDER BY s.created_at
                 """, id);
         if (recipients == 0) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "There are no sellers to email yet.");

@@ -121,7 +121,10 @@ export default function AdminEmailPage() {
             is sent exactly as written.
           </li>
           <li>Use inline styles and tables. Email apps ignore most other CSS. No scripts.</li>
-          <li>Type {'{{storeName}}'} anywhere to put each seller&apos;s store name there.</li>
+          <li>
+            Type {'{{name}}'} for the seller&apos;s first name and {'{{storeName}}'} for their store name. Both work in
+            the subject and the body.
+          </li>
           <li>Do not promise instant payouts or use numbers we cannot back up.</li>
           <li>Always send a test to yourself first. That is the preview.</li>
         </ul>

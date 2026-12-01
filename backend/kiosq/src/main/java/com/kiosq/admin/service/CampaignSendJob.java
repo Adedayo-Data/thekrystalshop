@@ -76,16 +76,18 @@ public class CampaignSendJob {
 
     private void sendCampaign(UUID campaignId, String subject, String html) throws InterruptedException {
         List<Map<String, Object>> pending = jdbc.queryForList("""
-                SELECT id, seller_id, email, store_name, attempts FROM email_campaign_recipients
+                SELECT id, seller_id, email, store_name, display_name, attempts FROM email_campaign_recipients
                 WHERE campaign_id = ? AND status = 'PENDING' ORDER BY id
                 """, campaignId);
         for (Map<String, Object> r : pending) {
             long rowId = ((Number) r.get("id")).longValue();
             int attempts = ((Number) r.get("attempts")).intValue() + 1;
             String store = (String) r.get("store_name");
-            ResendClient.Result result = resend.send((String) r.get("email"), subject,
-                    CampaignEmailRenderer.html(html, store, supportEmail),
-                    CampaignEmailRenderer.text(html, store),
+            String firstName = CampaignEmailRenderer.firstName((String) r.get("display_name"));
+            ResendClient.Result result = resend.send((String) r.get("email"),
+                    CampaignEmailRenderer.subject(subject, store, firstName),
+                    CampaignEmailRenderer.html(html, store, firstName, supportEmail),
+                    CampaignEmailRenderer.text(html, store, firstName),
                     "campaign-" + campaignId + "-" + r.get("seller_id"));
             if (result.ok()) {
                 jdbc.update("UPDATE email_campaign_recipients SET status = 'SENT', attempts = ?, error = NULL, "
