@@ -3,6 +3,8 @@ inclusion: always
 ---
 # Escrow rules
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 ## Order states and allowed transitions
 CREATED -> PAID -> DISPATCHED -> DELIVERED -> RELEASABLE -> PAID_OUT
 - CREATED: order made, buyer has not paid. Expires to EXPIRED after 30 minutes unpaid.
@@ -36,3 +38,23 @@ Any transition not listed above must be rejected. Every transition writes a ledg
 - Payout wording: payouts are manual. Never promise instant or timed payouts. Say "Waiting for payout" for RELEASABLE.
 - Never show a bank account number for the buyer to pay into. Payment happens on Flutterwave's page.
 - No waybill, tracking number or delivery fee exists in the data model. Do not show them.
+
+## v1.1 changes
+
+### Still true
+The state machine, the PIN rules, the 24-hour inspection window, auto-release, disputes, manual payouts and the "Never" list stay exactly as above for every protected (escrow) order. Every v1.1 order is a protected order until optional Buyer Protection ships.
+
+### Added
+- An order can hold many lines from **one** store (`order_items`). `item_price_kobo` is the sum of the line totals. The ledger stays one set of entries per order.
+- The Buyer Protection fee is computed once on the item subtotal (until the delivery spec says otherwise).
+- Stock is reserved when an order is created and returned in the same transaction when the order becomes EXPIRED or CANCELLED. A payment that arrives after expiry stays "flagged for review", and the flag must say that stock may have been released.
+- The beta order cap applies to the order's item subtotal.
+- Seller order screens show the buyer's email (like name, phone and address) once the order is paid. Still never the PIN, the access token or the payment reference.
+- Every admin money action (mark paid out, refund, resolve dispute) records the actor, the reference and a reason, and is idempotent.
+
+### Retired or changed (when the feature ships)
+- "No waybill, tracking number or delivery fee exists in the data model. Do not show them." is retired when the delivery spec ships. Delivery method, delivery fee and later tracking will exist. Until that spec is approved, do not add delivery money to orders.
+- The payout amount and the `total = item price + buyer fee` rule change when delivery fees exist. Both changes need property tests and the founder's review.
+
+### Later
+Optional Buyer Protection: a buyer who declines pays the seller directly, with no escrow, PIN-gated release or Kiosq dispute. These rules then apply to protected orders only. Direct orders get their own rules in a separate spec, and the two must never be mixed in code, ledger or screens.

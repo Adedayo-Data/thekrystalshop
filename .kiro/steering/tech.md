@@ -3,6 +3,8 @@ inclusion: always
 ---
 # Tech
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 ## Stack
 - Backend: Java 21, Spring Boot 3.5.x, jqwik for property-based tests, Maven, Spring Web, Spring Data JPA, Spring Security with JWT, Flyway migrations, PostgreSQL.
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, pnpm. The app lives in frontend/kiosq/. Cloudinary settings come from `VITE_CLOUDINARY_CLOUD_NAME` and `VITE_CLOUDINARY_UPLOAD_PRESET` (see frontend/kiosq/.env.example). Never hardcode them. Never use the Tailwind CDN script from the Stitch files.
@@ -39,3 +41,39 @@ inclusion: always
 - Seller dashboard numbers (money held, ready for payout, orders awaiting PIN, deals completed) come from `GET /api/v1/seller/dashboard`, computed in SQL. The frontend never sums orders itself.
 - TypeScript types for every response live in frontend/kiosq/src/types/api.ts and mirror the backend DTOs (kobo as integer `number`, timestamps as ISO strings, NON_NULL fields optional).
 - Errors use one shape: { "code": "...", "message": "..." }.
+
+## v1.1 changes
+
+### Two codebases
+- Core: this repo (`theKiosk`): Spring Boot API, seller and admin web app, buyer order page.
+- Storefront renderer: the separate repo `kiosq-storefront` (the real one is `~/devzone/projects/kiosq-storefront`; Next.js 16, pnpm, Vercel). The copy inside `theKiosk/kiosq-storefront/` is for reading only and is gitignored.
+- **Kiro never edits the storefront code.** When the storefront must change, Kiro lists the change for the storefront team.
+
+### Storefront to core
+- Storefront calls core **server to server** only, with a scoped service key in the `X-Kiosq-Service-Key` header. Browsers on store domains never call core directly, so store origins are not added to CORS. This replaces the browser-CORS design in the first draft of `.kiro/specs/multi-tenant-storefront-api/`.
+- The storefront passes the buyer's IP in `X-Kiosq-Client-Ip`. Core trusts it only on requests with a valid service key, and uses it for rate limits.
+- Keys are stored as hashes, rotatable with two valid keys at once, and different per environment.
+
+### Money rules (added)
+- Orders can hold many lines (`order_items`) with a price snapshot per line (product, variant, unit price, quantity). The item subtotal is the sum of the lines, computed in exact `long` arithmetic.
+- Stock is reserved atomically when the order is created and returned when the order expires or is cancelled, in the same transaction, with a stock movement record.
+- Checkout requires an idempotency key. The same key with the same body returns the same order.
+- Delivery fees will be part of the order total. Who receives them, whether the Buyer Protection fee applies to them, refunds and the order cap are decided in the delivery spec. Do not write delivery money code before that spec is approved.
+- Every change to money code (fees, totals, stock, ledger, payments, payouts, refunds) needs jqwik property tests, integration tests and the founder's review before it merges.
+- Audit everything: every money movement writes a ledger entry; every money decision (verify result, mismatch, flag, admin payout or refund, fee configuration in use) writes an audit entry with the actor and a reason.
+- Planned hardening: a daily check that the ledger matches order states, a daily comparison of Flutterwave transactions with the ledger, alerts on payment mismatches and late payments, and a tamper-evident audit chain.
+- A scheduled job re-checks unpaid orders that have a payment reference (slow bank transfers), in addition to the webhook and the order-page check.
+
+### Payments (changed)
+- Buyers are now asked for an email (required). Flutterwave still receives the per-order alias email (`order-{shortId}@usekiosq.shop`) until the founder decides otherwise. The rule "do not send payment_options" stays.
+
+### Hosting and environments (changed)
+- Production is kept awake by a cron ping. A paid instance is planned.
+- Render's free plan gives 750 instance hours per workspace per month, and one always-on service uses about 744. A staging service must not share those hours (use a paid instance or a separate workspace or provider).
+- Staging: a separate Render service deployed from the `dev` branch, with its own database, Flutterwave **test** keys, Cloudinary preset, `PIN_ENCRYPTION_KEY`, `JWT_SECRET` and service keys. Never copy production buyer data into staging.
+- Frontend staging: localhost pointed at the staging API, or a Vercel staging project for beta testers.
+- Branches, CI/CD and release rules are in release-process.md.
+
+### Retired v1.0 rules (when the feature ships)
+- "Buyers are not asked for an email": retired. Email is required.
+- "Hosting realities: the free web service sleeps": production no longer sleeps. Keep the catch-up rules anyway (restarts still happen).

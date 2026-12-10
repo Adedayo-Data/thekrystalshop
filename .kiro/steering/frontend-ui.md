@@ -4,6 +4,8 @@ fileMatchPattern: 'frontend/**'
 ---
 # Frontend UI rules (frontend/kiosq)
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.html, screen.png per screen, and `ink_paper_commerce/DESIGN.md` for the design system). It is reference only. Rebuild each screen in React + TypeScript + Tailwind v4. Read product.md (MVP loop, copy rules) and security.md first.
 
 ## What not to copy from the Stitch HTML
@@ -74,3 +76,15 @@ Design source: `frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform/` (code.h
 - Green never carries meaning alone: pair it with an icon and words. Error and warning states stay red or amber, never green. Do not use green for destructive or neutral actions. Primary buttons stay black ink with white text. Text on `#25D366` is black or white, whichever passes 4.5:1.
 - Touch targets at least 44px. Every list and page has loading, empty and error states. Keep pages light: Cloudinary `f_auto,q_auto,w_<width>`, lazy-load below the fold, no autoplay.
 - Plain English. "Delivery person", never "rider".
+
+## v1.1 changes
+
+These apply to `frontend/kiosq` (seller app, admin, buyer product and order pages). The storefront UI lives in the separate `kiosq-storefront` repo and is not edited from here.
+
+- Product form: category, "Show on my store" toggle, stock with a "Don't track stock" option, and variants (options such as Size or Colour with values, and per-variant price and stock).
+- Profile: a "Storefront" section (store address/slug, colour, banner, description, announcement, WhatsApp button, public contact links, vacation mode). Admin: a storefront approvals list (approve, suspend, custom domain).
+- `/p/:productId` (WhatsApp links) must handle products with variants: a variant picker, per-variant price and stock, sold-out states. Old links must keep working.
+- Checkout sheet: email is required.
+- Buyer order page: show the line items (name, variant, quantity, price), and a "Back to {store}" link when the order came from a storefront.
+- Seller order screens: show line items and the buyer's email once paid.
+- Data rules: "stock count" and "storefront slug" now have backends. Delivery fields arrive with the delivery spec.

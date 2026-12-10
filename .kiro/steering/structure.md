@@ -3,6 +3,8 @@ inclusion: always
 ---
 # Structure
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 ## Repository (one monorepo named kiosq)
 ```
 kiosq/
@@ -55,3 +57,21 @@ src/
 - Money from the API is kobo. Always show it as naira with the shared `formatNaira(kobo)` helper (N with thousands separators). Never show raw kobo.
 - Use plain English. Say "delivery person", not "rider".
 - Show loading, empty and error states on every list and page.
+
+## v1.1 changes
+
+### Repositories
+- `theKiosk` (this repo, core) and `kiosq-storefront` (separate repo and remote). `theKiosk/kiosq-storefront/` is a read-only copy, gitignored. `cozycommerce-lite-main/` is a reference copy, not shipped.
+- `docs/` is gitignored and holds internal planning (roadmap, go-live checklist, contracts, decisions) shared outside git.
+- `.github/workflows/` holds CI. Branches and environments are described in release-process.md.
+
+### Backend features (added)
+- `storefront`: public store resolve and catalogue reads for the storefront service, seller and admin storefront settings, service-key authentication.
+- `product` gains variants, options, stock and categories (stock movements live with the product feature).
+- `order` gains `OrderItem` (one row per line).
+- `delivery`: delivery methods, zones and quotes (after the delivery spec).
+- `customer`: buyer accounts on a store and the seller's customer list (after its spec).
+- Each keeps the layout controller, service, repository, entity, dto. OrderStateMachine stays the only writer of order state.
+
+### Specs
+- `.kiro/specs/multi-tenant-storefront-api/` is the first draft. It will be redone after CI/CD to match the founder decisions (variants, delivery, required email, server-to-server calls). New specs planned: CI/CD and staging, delivery, variants and stock, buyer accounts, financial audit hardening.

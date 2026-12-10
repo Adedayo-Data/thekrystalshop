@@ -3,6 +3,8 @@ inclusion: always
 ---
 # Security standards (API and frontend)
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 Wear the cybersecurity hat on every change that touches auth, tokens, uploads, user input or money. If a request conflicts with this file, say so before writing code.
 
 ## Who can call what
@@ -85,3 +87,39 @@ Everything else is denied. A seller token never works on admin paths and the rev
 - Vercel Web Analytics is the only analytics. It is cookieless and its script loads from our own origin (`/_vercel/insights`), so the CSP stays `script-src 'self'`. `src/lib/analytics.ts` drops order, admin and auth pages, strips the query string and fragment, and replaces ids under `/app`. Never add `track()` events that carry a PIN, token, price floor or personal data.
 - Public pages set their own title, description, canonical and share tags with `useSeo`. Private pages (login, auth callback, 404, order, seller app, admin) are `noindex`, and `robots.txt` disallows `/app`, `/admin`, `/orders/`, `/auth/` and `/login`.
 - Link previews from apps that do not run scripts (WhatsApp) read only the fixed tags in `index.html`.
+
+## v1.1 changes
+
+### New caller: the storefront service
+| Caller | Credential | Paths |
+|---|---|---|
+| Storefront server (`kiosq-storefront` on Vercel) | `X-Kiosq-Service-Key` (scoped, server-side only) | `/api/v1/storefront/**` |
+
+- The key is never in a browser bundle, a `NEXT_PUBLIC_*` variable, a URL or a log. Core stores only hashes, accepts two keys during rotation, and uses different keys per environment.
+- The service can read public store data and create orders. It cannot read seller private data, other orders, payouts, PINs, tokens or any floor price.
+- `X-Kiosq-Client-Ip` (the buyer's IP) is trusted only with a valid key.
+- Store origins are not added to CORS, because browsers on store domains never call core.
+
+### Buyer data
+- Buyer email is required and is personal data, like phone and address. Never log it, never put it in a URL, never send it to analytics. Only the seller of that order (after payment) and admins can see it.
+- The seller may use buyer contact details for that order. Marketing to buyers needs the buyer's separate, unticked opt-in, recorded with a time and source.
+
+### Buyer accounts on stores (spec pending)
+- One account belongs to one store. A login on store A gives nothing on store B.
+- Passwordless sign-in with an email one-time code, because there is no password reset. Codes are short-lived, single use and rate limited.
+- An account never shows the delivery PIN by itself unless the spec decides how.
+
+### Order page and PIN
+- The buyer order page, the order token and the PIN stay on the core app origin. They never move to store domains.
+- The storefront hands the buyer over with `receiptUrl` (token in the `#t=` fragment). The storefront never logs, stores or forwards it.
+
+### Slugs
+- New slugs: 3 to 30 characters, `a-z`, `0-9` and single hyphens, no `--`, not all digits. Existing slugs stay valid.
+- The reserved list grows to cover platform words, credential words, banks, payment companies, regulators and big platforms, to stop phishing stores. Core owns the list and exposes it to the storefront.
+
+### Pipeline security
+GitHub and deployment security rules are in release-process.md. Treat the pipeline as part of the financial layer.
+
+### Supersedes
+- The draft spec's browser-CORS design for storefront origins (D16 in `.kiro/specs/multi-tenant-storefront-api/design.md`).
+- Known gap "Rate limiting does not cover order creation": storefront checkout must be rate limited per buyer IP and per store.

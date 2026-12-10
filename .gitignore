@@ -4,3 +4,5 @@
 
 # Internal ideas and decisions log, shared with partners outside git
 docs/
+# Storefront renderer: separate repo with its own remote
+kiosq-storefront/

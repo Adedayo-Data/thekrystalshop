@@ -3,6 +3,8 @@ inclusion: always
 ---
 # Product: Kiosq
 
+> **v1.1 transition.** Kiosq is moving to v1.1 (seller storefronts). The section "v1.1 changes" at the end of this file lists rules that are retired, changed or added. New v1.1 code follows that section. Existing v1.0 behaviour stays as written here until its replacement ships to production. Release rules are in release-process.md.
+
 ## Purpose
 Kiosq is an escrow trust layer for chat commerce. Small sellers who sell through WhatsApp and Instagram share a product link. The buyer pays into escrow in naira, and the money is released to the seller only when the deal completes. This protects the buyer from scams and the seller from false disputes.
 
@@ -77,3 +79,38 @@ The canvas sticker and landing badge say "Transactions protected by Kiosq". Do n
 
 ## Beta success targets
 5 sellers and 10 completed real deals by November 26, 2026.
+
+## v1.1 changes
+
+Decided by the founder. Target window for v1.1: 3 to 5 weeks from 8 December 2026 (late December 2026 to mid January 2027). Planning documents (local, not in git): `docs/roadmap-v1.1-storefronts.md` and `docs/go-live-v1.1-checklist.md`.
+
+### Purpose (replaces the v1.0 Purpose paragraph)
+Kiosq is a suite of tools that helps people who sell online, and people who want to start, sell more. Escrow, sold to the buyer as Buyer Protection, is one feature of that suite. It exists because buyers are afraid to pay for goods they have not seen, and a scared buyer is a lost sale. It is not the product itself.
+
+### Principles (added)
+- We build for many kinds of sellers (fashion, shoes, wigs, fabric, perfumes, food, beauty and more), not for one store. Choose what is easiest for the seller and their buyer, never what is easiest for us. If the solution does not make the seller's life easier, we do not have a product.
+- Kiosq supports the relationship between a seller and their customers. It must never get in the way of it.
+- Money correctness and security stay above features. Every money movement and money decision is audited and traceable.
+
+### New in v1.1 (in scope)
+- Branded multi-tenant storefronts on `{slug}.usekiosq.shop`, and custom domains (set by an admin first, self-serve later). Rendered by the separate `kiosq-storefront` app. Core (this repo) is the single source of truth.
+- A cart and multi-item orders. One checkout is one store, one order and one escrow.
+- Product variants (size, colour, length and so on), each with its own stock and optional price. Required: many products cannot be sold without them.
+- Stock tracking with automatic depletion and seller top-ups. Sellers who do not know their stock (dropshippers, made to order) can switch tracking off.
+- Product categories, visibility on the storefront, and memorable product slugs.
+- Delivery options chosen by the seller, with delivery fees in checkout. Needs its own spec before any code.
+- Buyer email is **required** at checkout. The seller sees the buyer's contact details for their own paid orders.
+- Buyer accounts on a seller's store. Accounts belong to one store.
+- Store branding and settings: theme, colours, banner, description, announcement, WhatsApp button, public contact links.
+
+### Later (after v1.1)
+- Buyer Protection becomes optional. A buyer who takes it gets escrow. A buyer who declines pays the seller directly. Needs a settlement spec and legal advice first. Until then every order is a protected (escrow) order.
+- Self-serve custom domains, reviews, discount codes, Jade AI store building.
+
+### Retired or changed v1.0 rules (take effect when the feature ships)
+- "The buyer ... No buyer account": buyers can create an account on a store.
+- "enters name, phone and delivery address": buyers also enter email (required).
+- The out-of-MVP list: "public seller profile page" is replaced by storefronts. "Notifications" will be partly in scope (order emails).
+- Copy rule on stock counts: real, tracked stock may be shown (for example "Only 2 left"). Invented counts stay forbidden.
+- Copy rule wording: "Pay safe with Kiosq" and "Transactions protected by Kiosq" stay correct while every order is protected. When protection becomes optional, they may only describe protected orders.
+- The "Beta success targets" date (26 November 2026) has passed. The founder sets new targets.
