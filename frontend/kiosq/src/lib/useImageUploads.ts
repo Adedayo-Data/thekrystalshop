@@ -51,9 +51,12 @@ export function useImageUploads() {
     }
   }, [])
 
-  /** Adds valid files up to maxCount. Returns plain-English messages for rejected files. */
-  const addFiles = useCallback(
-    (files: File[], maxCount: number): string[] => {
+  /**
+   * Adds valid files up to maxCount. Returns plain-English messages for rejected files and the ids of the
+   * photos that were added, in picking order.
+   */
+  const add = useCallback(
+    (files: File[], maxCount: number): { problems: string[]; ids: string[] } => {
       const problems: string[] = []
       const accepted: PhotoItem[] = []
       let room = maxCount - itemsRef.current.length
@@ -77,9 +80,47 @@ export function useImageUploads() {
         })
       }
       if (accepted.length > 0) commit([...itemsRef.current, ...accepted])
-      return problems
+      return { problems, ids: accepted.map((it) => it.id) }
     },
     [commit],
+  )
+
+  /** Adds valid files up to maxCount. Returns plain-English messages for rejected files. */
+  const addFiles = useCallback(
+    (files: File[], maxCount: number): string[] => add(files, maxCount).problems,
+    [add],
+  )
+
+  /**
+   * Swaps the file of one photo and keeps its id and position, so whatever the caller tied to the id
+   * (a product's name and price, for example) stays. The new file uploads on the next upload() call.
+   * Returns a plain-English problem, or null when the file was accepted.
+   */
+  const replace = useCallback(
+    (id: string, file: File): string | null => {
+      if (busyRef.current) return 'Wait for the upload to finish.'
+      const problem = validateImageFile(file)
+      if (problem) return `${file.name}: ${problem}`
+      const target = itemsRef.current.find((it) => it.id === id)
+      if (!target) return 'This photo is no longer here.'
+      URL.revokeObjectURL(target.previewUrl)
+      patch(id, {
+        file,
+        previewUrl: URL.createObjectURL(file),
+        status: 'ready',
+        percent: 0,
+        url: undefined,
+        error: undefined,
+      })
+      return null
+    },
+    [patch],
+  )
+
+  /** The Cloudinary URL of one photo once it is uploaded. */
+  const urlFor = useCallback(
+    (id: string): string | undefined => itemsRef.current.find((it) => it.id === id)?.url,
+    [],
   )
 
   const remove = useCallback(
@@ -144,7 +185,20 @@ export function useImageUploads() {
   const failedCount = items.filter((it) => it.status === 'failed').length
   const allDone = items.length > 0 && items.every((it) => it.status === 'done')
 
-  return { items, busy, urls, failedCount, allDone, addFiles, remove, reset, upload }
+  return {
+    items,
+    busy,
+    urls,
+    failedCount,
+    allDone,
+    add,
+    addFiles,
+    replace,
+    urlFor,
+    remove,
+    reset,
+    upload,
+  }
 }
 
 export type ImageUploads = ReturnType<typeof useImageUploads>
