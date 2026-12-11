@@ -25,6 +25,7 @@ inclusion: always
 - The free web service sleeps when idle. Do not rely only on webhooks: also confirm payment when the buyer returns to the order page.
 - No cron service. Use Spring @Scheduled, and on startup and every run process anything overdue (catch-up), so a sleeping server never misses a release.
 - Keep the JVM small for 512 MB of RAM (set heap limits in the Dockerfile).
+- The database (Neon free plan: 100 compute-hours per project per month) sleeps after 5 minutes with no queries and bills compute only while awake. Never add anything that queries it on a timer without a reason: no idle pool connections or keep-alive pings (`minimum-idle=0`, `keepalive-time=0`), uptime pings and the Render health check use `/actuator/health/liveness` (no database), and scheduled jobs skip the database when they know nothing is waiting.
 
 ## Security
 - Secrets come from environment variables. Never commit .env. Keep a .env.example in the repo.

@@ -9,7 +9,9 @@ services:
     plan: free
     dockerfilePath: ./backend/kiosq/Dockerfile
     dockerContext: ./backend/kiosq
-    healthCheckPath: /actuator/health
+    # Liveness does not touch the database, so health checks never wake the (scale-to-zero) database.
+    # A database that is down still stops a deploy: Flyway runs at startup and the app will not start.
+    healthCheckPath: /actuator/health/liveness
     autoDeployTrigger: commit
     envVars:
       # prod turns on the real Flutterwave client and its startup checks.
