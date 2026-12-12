@@ -10,7 +10,9 @@ services:
     dockerfilePath: ./backend/kiosq/Dockerfile
     dockerContext: ./backend/kiosq
     healthCheckPath: /actuator/health
-    autoDeployTrigger: commit
+    # Deploy only after every GitHub check on the commit has passed (.github/workflows).
+    # Never "commit": that would ship untested code that moves real money.
+    autoDeployTrigger: checksPass
     envVars:
       # prod turns on the real Flutterwave client and its startup checks.
       # Without it the app would run the stub payment client.

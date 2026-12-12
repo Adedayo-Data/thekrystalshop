@@ -23,6 +23,7 @@ class SellerAccountServiceConflictTest {
     /** Every unique constraint or index on sellers. A new one must be added here and mapped in toConflict. */
     private static final Set<String> EMAIL_CONSTRAINTS = Set.of("sellers_email_key", "uq_sellers_email_lower");
     private static final Set<String> PHONE_CONSTRAINTS = Set.of("uq_sellers_whatsapp_phone");
+    private static final Set<String> SLUG_CONSTRAINTS = Set.of("uq_sellers_store_slug");
 
     private static DataIntegrityViolationException violation(String constraint) {
         var cve = new ConstraintViolationException("dup", null, "", constraint);
@@ -43,6 +44,15 @@ class SellerAccountServiceConflictTest {
         for (String name : PHONE_CONSTRAINTS) {
             ApiException ex = SellerAccountService.toConflict(violation(name));
             assertThat(ex.getMessage()).as(name).contains("(whatsappPhone)");
+            assertThat(ex.getCode()).as(name).isEqualTo(ErrorCode.CONFLICT);
+        }
+    }
+
+    @Test
+    void storeSlugConstraintMapsToStoreNameTaken() {
+        for (String name : SLUG_CONSTRAINTS) {
+            ApiException ex = SellerAccountService.toConflict(violation(name));
+            assertThat(ex.getMessage()).as(name).isEqualTo(SellerAccountService.STORE_NAME_TAKEN);
             assertThat(ex.getCode()).as(name).isEqualTo(ErrorCode.CONFLICT);
         }
     }
@@ -71,6 +81,7 @@ class SellerAccountServiceConflictTest {
         Pattern p = Pattern.compile("CREATE\\s+UNIQUE\\s+INDEX\\s+(\\w+)\\s+ON\\s+sellers\\b", Pattern.CASE_INSENSITIVE);
         Set<String> mapped = new HashSet<>(EMAIL_CONSTRAINTS);
         mapped.addAll(PHONE_CONSTRAINTS);
+        mapped.addAll(SLUG_CONSTRAINTS);
         Path dir = Path.of("src/main/resources/db/migration");
         List<Path> files;
         try (Stream<Path> s = Files.list(dir)) {
