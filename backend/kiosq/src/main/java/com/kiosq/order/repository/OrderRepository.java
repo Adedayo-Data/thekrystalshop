@@ -26,6 +26,15 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             + "and o.inspectionDeadline <= :now order by o.inspectionDeadline asc")
     List<UUID> findOverdueDeliveredIds(@Param("now") Instant now);
 
+    /** When the earliest unpaid order expires, or null when there is none. Used to let the release job sleep. */
+    @Query("select min(o.expiresAt) from Order o where o.state = com.kiosq.order.entity.OrderState.CREATED")
+    Instant findEarliestUnpaidExpiry();
+
+    /** When the earliest inspection window ends, or null when no order is DELIVERED. */
+    @Query("select min(o.inspectionDeadline) from Order o "
+            + "where o.state = com.kiosq.order.entity.OrderState.DELIVERED")
+    Instant findEarliestInspectionDeadline();
+
     /** CREATED orders that were not paid before expires_at. */
     @Query("select o.id from Order o where o.state = com.kiosq.order.entity.OrderState.CREATED "
             + "and o.expiresAt <= :now order by o.expiresAt asc")
