@@ -10,6 +10,7 @@ import com.kiosq.order.entity.OrderState;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,14 @@ public class OrderStateMachine {
         this.clock = clock;
     }
 
+    /** Optional, so unit tests can build this class without it. Tells the release scheduler an order changed. */
+    private OrderActivity activity;
+
+    @Autowired(required = false)
+    public void setOrderActivity(OrderActivity activity) {
+        this.activity = activity;
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public Order transition(Order order, OrderState target, Actor actor, TransitionDetails details) {
         OrderState from = order.getState();
@@ -54,6 +63,9 @@ public class OrderStateMachine {
         applyTimestamps(order, target, now);
         ledgerService.appendFor(order, from, target);
         auditService.record(order, from, target, actor, details == null ? null : details.audit());
+        if (activity != null) {
+            activity.changed();
+        }
         return order;
     }
 

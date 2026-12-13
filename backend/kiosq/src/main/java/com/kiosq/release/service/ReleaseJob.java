@@ -52,6 +52,23 @@ public class ReleaseJob {
         this.tx = new TransactionTemplate(transactionManager);
     }
 
+    /**
+     * The earliest moment a pass could have work: the first unpaid order to expire or the first inspection window
+     * to end. Null when nothing is waiting. An order that is already overdue (for example one that failed, or one
+     * waiting for another confirmation request) gives a time in the past, so the scheduler keeps running.
+     */
+    public Instant nextDueAt() {
+        Instant expiry = orders.findEarliestUnpaidExpiry();
+        Instant deadline = orders.findEarliestInspectionDeadline();
+        if (expiry == null) {
+            return deadline;
+        }
+        if (deadline == null) {
+            return expiry;
+        }
+        return expiry.isBefore(deadline) ? expiry : deadline;
+    }
+
     /** Runs one full pass. Safe to repeat: a second run with no new data changes nothing. */
     public void runOnce() {
         expireUnpaid();

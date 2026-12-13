@@ -20,6 +20,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +48,14 @@ public class OrderService {
         this.tokenService = tokenService;
         this.feeProperties = feeProperties;
         this.clock = clock;
+    }
+
+    /** Optional, so unit tests can build this class without it. Tells the release scheduler an order changed. */
+    private OrderActivity activity;
+
+    @Autowired(required = false)
+    public void setOrderActivity(OrderActivity activity) {
+        this.activity = activity;
     }
 
     @Transactional
@@ -90,6 +99,9 @@ public class OrderService {
             throw new ApiException(ErrorCode.INTERNAL_ERROR);
         }
         auditService.record(order, null, order.getState(), Actor.buyer(), Map.of("totalKobo", fees.total()));
+        if (activity != null) {
+            activity.changed();
+        }
         return new CreateOrderResponse(order.getId(), token.token(), order.getTotalKobo(), order.getExpiresAt());
     }
 

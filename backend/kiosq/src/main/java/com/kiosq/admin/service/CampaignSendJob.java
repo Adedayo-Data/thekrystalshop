@@ -24,6 +24,12 @@ public class CampaignSendJob {
 
     private static final Logger log = LoggerFactory.getLogger(CampaignSendJob.class);
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
+    /**
+     * True when a campaign may be waiting to send: set at startup, when an admin starts a campaign (kick), and while
+     * a campaign is still SENDING after a pass. The 5-minute check skips the database when it is false, so a
+     * scale-to-zero database can sleep.
+     */
+    private final AtomicBoolean mayHaveWork = new AtomicBoolean(true);
     private static final int MAX_ATTEMPTS = 3;
     /** Resend allows 2 requests per second by default. */
     private static final long PAUSE_MS = 600;
@@ -41,6 +47,7 @@ public class CampaignSendJob {
 
     /** Starts a run in the background and returns at once. */
     public void kick() {
+        mayHaveWork.set(true);
         Thread.ofVirtual().name("campaign-send").start(() -> run("kick"));
     }
 
@@ -51,6 +58,9 @@ public class CampaignSendJob {
 
     @Scheduled(fixedDelay = 300_000, initialDelay = 300_000)
     public void every5Minutes() {
+        if (!mayHaveWork.get()) {
+            return; // nothing can be waiting, so leave the database alone
+        }
         run("scheduled");
     }
 
@@ -59,6 +69,9 @@ public class CampaignSendJob {
             return;
         }
         try {
+            // Cleared before reading. A kick that arrives during this pass sets it again, so its campaign is
+            // picked up by the next 5-minute check.
+            mayHaveWork.set(false);
             if (!resend.isConfigured()) {
                 return;
             }
@@ -67,7 +80,15 @@ public class CampaignSendJob {
             for (Map<String, Object> c : campaigns) {
                 sendCampaign((UUID) c.get("id"), (String) c.get("subject"), (String) c.get("html_body"));
             }
+            if (!campaigns.isEmpty()) {
+                Integer stillSending = jdbc.queryForObject(
+                        "SELECT count(*) FROM email_campaigns WHERE status = 'SENDING'", Integer.class);
+                if (stillSending != null && stillSending > 0) {
+                    mayHaveWork.set(true);
+                }
+            }
         } catch (Exception e) {
+            mayHaveWork.set(true);
             log.error("Campaign job failed on {} run; will retry on next run", trigger, e);
         } finally {
             RUNNING.set(false);

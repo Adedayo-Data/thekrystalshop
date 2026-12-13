@@ -32,8 +32,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 class SchemaIntegrationIT extends AbstractPostgresIT {
 
+    /** V1 created seven tables. V3 added product_events and V6 added the two email campaign tables. */
     private static final List<String> EXPECTED_TABLES = List.of(
-            "admins", "audit_entries", "disputes", "ledger_entries", "orders", "products", "sellers");
+            "admins", "audit_entries", "disputes", "email_campaign_recipients", "email_campaigns",
+            "ledger_entries", "orders", "product_events", "products", "sellers");
 
     private JdbcTemplate jdbc() {
         return new JdbcTemplate(dataSource);
@@ -93,7 +95,7 @@ class SchemaIntegrationIT extends AbstractPostgresIT {
     // ---------- 1.1 / 1.2: migration and tables ----------
 
     @Test
-    void migrationRanAndCreatedExactlySevenTables() {
+    void migrationsCreatedExactlyTheExpectedTables() {
         List<String> tables = jdbc().queryForList(
                 "SELECT table_name FROM information_schema.tables "
                         + "WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' "
