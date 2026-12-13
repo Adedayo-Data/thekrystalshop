@@ -1,0 +1,52 @@
+# Backend: unit, jqwik property and *IT integration tests (Testcontainers needs Docker,
+# which GitHub's ubuntu runners have). Required check: "backend".
+name: Backend
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  # Cancel superseded runs on pull requests only. A push to main or dev must finish,
+  # because Render waits for these checks before deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/kiosq
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/kiosq/pom.xml
+
+      - name: Build and run every test
+        # The Maven wrapper checks the Maven download against distributionSha256Sum.
+        run: ./mvnw -B -ntp verify
+
+      - name: Keep test reports when something fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports
+          path: backend/kiosq/target/surefire-reports/
+          retention-days: 7
