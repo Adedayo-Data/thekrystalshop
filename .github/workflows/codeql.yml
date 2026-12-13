@@ -1,0 +1,58 @@
+# CodeQL code scanning for the Java backend and the TypeScript frontend.
+# Results appear under Security > Code scanning. Required checks: "codeql (java-kotlin)"
+# and "codeql (javascript-typescript)".
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC, so new CodeQL rules also run on unchanged code
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: codeql (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          # No build needed: CodeQL reads the source directly.
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - cozycommerce-lite-main
+              - kiosq-storefront
+              - frontend/kiosq/stitch_kiosq_whatsapp_commerce_platform
+              - "**/node_modules"
+              - "**/dist"
+              - "**/target"
+
+      - name: Analyse
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}

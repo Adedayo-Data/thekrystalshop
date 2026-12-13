@@ -1,0 +1,25 @@
+# The founder reviews pipeline, deploy and money code.
+# Enforced only when branch protection has "Require review from Code Owners" on.
+# Keep that setting off while one person writes and merges everything (GitHub does not let
+# you approve your own pull request). Turn it on when a second developer joins.
+
+# Pipeline and deploy
+/.github/                                           @Adedayo-Data
+/backend/render.yaml                                @Adedayo-Data
+/backend/kiosq/Dockerfile                           @Adedayo-Data
+/backend/kiosq/.mvn/                                @Adedayo-Data
+/.gitleaksignore                                    @Adedayo-Data
+
+# Database changes
+/backend/kiosq/src/main/resources/db/migration/     @Adedayo-Data
+
+# Money, payments and escrow
+/backend/kiosq/src/main/java/com/kiosq/order/       @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/payment/     @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/ledger/      @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/release/     @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/admin/       @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/dispute/     @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/security/    @Adedayo-Data
+/backend/kiosq/src/main/java/com/kiosq/common/FeeProperties.java  @Adedayo-Data
+/backend/kiosq/src/main/resources/application.properties         @Adedayo-Data

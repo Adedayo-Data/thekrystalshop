@@ -1,0 +1,5 @@
+# Test-only values in old commits (fake JWT secrets in tests). Not real secrets.
+# Add a line only after checking the finding is not a real secret.
+5fef30fa159bce48b139623eaae704d4a6b45da3:backend/kiosq/src/test/java/com/kiosq/admin/AdminRoleIntegrationIT.java:generic-api-key:41
+5fef30fa159bce48b139623eaae704d4a6b45da3:backend/kiosq/src/test/java/com/kiosq/order/BuyerActionPinIntegrationIT.java:generic-api-key:38
+48bd0055cb4064335cb759b8b7c22d11dd9e43cd:backend/kiosq/src/test/java/com/kiosq/security/AuthCatalogStartupValidationTest.java:generic-api-key:33

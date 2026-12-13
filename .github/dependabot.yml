@@ -1,0 +1,42 @@
+# Weekly dependency update pull requests into dev (staging first, then main).
+# Security updates are opened against the default branch by GitHub itself.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend/kiosq
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      maven-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm # pnpm projects use the npm ecosystem
+    directory: /frontend/kiosq
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /backend/kiosq
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday

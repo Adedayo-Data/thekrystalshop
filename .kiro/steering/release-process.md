@@ -29,7 +29,8 @@ Staging frontends are not indexable (`noindex`), invite only, and say clearly th
 ## Branch protection (GitHub settings, `main` and `dev`)
 - Pull request required. No direct pushes, no force pushes, no branch deletion.
 - Required status checks must pass and the branch must be up to date before merging.
-- `main`: at least one approval (the founder). Dismiss stale approvals when new commits arrive.
+- Solo mode (one developer, today): GitHub does not let you approve your own pull request, so required approvals stay at 0 and "Require review from Code Owners" stays off. The founder's review is reading the `dev` into `main` pull request and its checks before merging it. Do not tick "allow bypass" for admins.
+- When a second developer joins: `main` needs one approval, "Require review from Code Owners" goes on (CODEOWNERS lists pipeline, migration and money paths), and stale approvals are dismissed when new commits arrive.
 - Conversations resolved before merging.
 
 ## Required CI checks
@@ -38,6 +39,8 @@ Staging frontends are not indexable (`noindex`), invite only, and say clearly th
 - Secret scanning (GitHub secret scanning with push protection, plus a scanner such as gitleaks in CI).
 - Dependency review on pull requests, and Dependabot for Maven, pnpm and GitHub Actions.
 - Code scanning (CodeQL for Java and TypeScript).
+
+Required status check names (as they appear in GitHub): `backend`, `frontend`, `secret-scan`, `dependency-review`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`. Workflows live in `.github/workflows/`. The Maven wrapper pins the Maven download with `distributionSha256Sum`; gitleaks is downloaded with a pinned SHA-256; known test-only findings are listed by fingerprint in `.gitleaksignore`.
 
 ## Pipeline security rules
 - Pin third-party actions to a full commit SHA, not a tag.
