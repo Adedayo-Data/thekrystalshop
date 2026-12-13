@@ -40,8 +40,12 @@ jobs:
           cache-dependency-path: backend/kiosq/pom.xml
 
       - name: Build and run every test
-        # The Maven wrapper checks the Maven download against distributionSha256Sum.
-        run: ./mvnw -B -ntp verify
+        # Uses the Maven preinstalled on GitHub's ubuntu runner, so CI does not depend on downloading Maven
+        # (a failed download of the wrapper's Maven broke a run). Local builds keep using ./mvnw, which checks
+        # its download against distributionSha256Sum. Dependencies come from the setup-java Maven cache.
+        run: |
+          mvn -v
+          mvn -B -ntp verify
 
       - name: Keep test reports when something fails
         if: failure()

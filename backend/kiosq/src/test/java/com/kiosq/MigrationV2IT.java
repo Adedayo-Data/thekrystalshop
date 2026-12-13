@@ -133,7 +133,9 @@ class MigrationV2IT {
                 + "WHERE table_name = 'sellers' AND column_name = 'whatsapp_phone'"));
 
         assertEquals(checksumBefore, query("SELECT checksum FROM flyway_schema_history WHERE version = '1'"));
-        assertEquals("2", query("SELECT count(*) FROM flyway_schema_history WHERE success"));
+        // V1 and V2 both applied. Later migrations (V3 onward) also run here, so count only these two.
+        assertEquals("2", query("SELECT count(*) FROM flyway_schema_history WHERE success AND version IN ('1', '2')"));
+        assertEquals("0", query("SELECT count(*) FROM flyway_schema_history WHERE NOT success"));
         flyway("classpath:db/migration").validate();
     }
 

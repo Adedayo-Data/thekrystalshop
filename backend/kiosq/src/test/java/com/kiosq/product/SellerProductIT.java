@@ -206,6 +206,8 @@ class SellerProductIT extends AbstractPostgresIT {
         String t = registerSeller();
         String other = registerSeller();
         createOne(t, "first");
+        // The test clock is frozen. Without this both products share one created_at and the order is random.
+        clock.advance(java.time.Duration.ofSeconds(1));
         createOne(t, "second");
         createOne(other, "theirs");
         String res = send(get(BASE), t, null).andExpect(status().isOk()).andReturn().getResponse()

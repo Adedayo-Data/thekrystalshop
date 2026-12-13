@@ -16,6 +16,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * Release job against a real PostgreSQL, with a controllable clock.
@@ -26,6 +27,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p><b>Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.8, 11.11, 11.12, 10.10</b>
  */
+// These tests cover the "ask the buyer to confirm, then release" path, so they pin three requests.
+// Production beta runs with 0 requests (release as soon as the window ends): see ReleaseJobZeroRequestsIT.
+@TestPropertySource(properties = "kiosq.release.max-confirmation-requests=3")
 class ReleaseJobIT extends AbstractPostgresIT {
 
     private static final Duration INTERVAL = Duration.ofHours(6);

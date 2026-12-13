@@ -41,9 +41,14 @@ class SellerProfileIT extends AbstractPostgresIT {
     @Autowired ObjectMapper json;
 
     private String register(String email, String phone) throws Exception {
+        return register(email, phone, "Ada Fabrics");
+    }
+
+    /** Store names become unique store addresses (V4), so two sellers in one test need different names. */
+    private String register(String email, String phone, String storeName) throws Exception {
         String body = """
-                {"fullName":"Ada Obi","storeName":"Ada Fabrics","email":"%s","whatsappPhone":"%s","password":"%s"}
-                """.formatted(email, phone, PASSWORD);
+                {"fullName":"Ada Obi","storeName":"%s","email":"%s","whatsappPhone":"%s","password":"%s"}
+                """.formatted(storeName, email, phone, PASSWORD);
         String res = mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return json.readTree(res).get("token").asText();
@@ -118,7 +123,7 @@ class SellerProfileIT extends AbstractPostgresIT {
 
     @Test
     void duplicatePhoneIsConflictAndSellerUnchanged() throws Exception {
-        register("other@example.com", "08039999999");
+        register("other@example.com", "08039999999", "Other Store");
         String token = register("mine@example.com", "08031234567");
         Map<String, Object> before = row("mine@example.com");
         putProfile(token, profileBody("0803-999-9999", BANK))
