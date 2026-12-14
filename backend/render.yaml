@@ -34,6 +34,8 @@ services:
         generateValue: true
       - key: PIN_ENCRYPTION_KEY    # base64 of exactly 32 bytes. Back it up: losing it makes every stored PIN unreadable.
         sync: false
+      - key: OTP_HMAC_KEY          # base64 of 32 random bytes (openssl rand -base64 32). Signs emailed login codes.
+        sync: false
       - key: FLW_SECRET_KEY
         sync: false
       - key: FLW_WEBHOOK_SECRET_HASH
@@ -69,8 +71,12 @@ services:
         sync: false
 
       # Settings with safe defaults
+      # Seller access token. The refresh cookie (60 days) keeps the seller signed in.
       - key: JWT_SELLER_TTL
-        value: PT24H
+        value: PT15M
+      # Password login and sign-up stay for one release. Set to "false" to turn them off.
+      - key: PASSWORD_LOGIN_ENABLED
+        value: "true"
       - key: JWT_ADMIN_TTL
         value: PT8H
       - key: FLW_BASE_URL
