@@ -96,7 +96,7 @@ public class AuthService {
         if (com.kiosq.common.SignupSource.clean(ref) != null) {
             accounts.recordSignupSource(seller.getId(), ref);
         }
-        return SellerAuthResponse.of(jwt.issue(seller.getId(), JwtIssuer.Role.SELLER), SellerProfile.from(seller));
+        return sellerResponse(seller);
     }
 
     public SellerAuthResponse loginSeller(JsonNode body) {
@@ -109,8 +109,13 @@ public class AuthService {
                 return null;
             }
             Seller s = found.get();
-            return SellerAuthResponse.of(jwt.issue(s.getId(), JwtIssuer.Role.SELLER), SellerProfile.from(s));
+            return sellerResponse(s);
         });
+    }
+
+    private SellerAuthResponse sellerResponse(Seller seller) {
+        JwtIssuer.Issued issued = jwt.issueWithExpiry(seller.getId(), JwtIssuer.Role.SELLER);
+        return SellerAuthResponse.of(issued.token(), issued.expiresAt(), SellerProfile.from(seller));
     }
 
     public AdminAuthResponse loginAdmin(JsonNode body) {
