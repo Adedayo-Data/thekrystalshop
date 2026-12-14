@@ -77,3 +77,14 @@ inclusion: always
 ### Retired v1.0 rules (when the feature ships)
 - "Buyers are not asked for an email": retired. Email is required.
 - "Hosting realities: the free web service sleeps": production no longer sleeps. Keep the catch-up rules anyway (restarts still happen).
+
+### Seller sign-in (passwordless, when `passwordless-login` ships)
+- The API is served at `https://api.usekiosq.shop` (Render custom domain, one CNAME in Namecheap). The app stays at `https://usekiosq.shop`. Same site, so the refresh cookie works. Staging gets its own API host. Rules are in security.md.
+- New environment variable `OTP_HMAC_KEY` (base64 of at least 32 random bytes, `openssl rand -base64 32`, different per environment). New `PASSWORD_LOGIN_ENABLED` (default `true`, removed one release later). `JWT_SELLER_TTL` becomes `PT15M` in every environment.
+- Sign-in emails go through Resend from `MAIL_FROM`. The Resend sending domain must be verified or codes land in spam, and the free tier is limited to about 100 emails a day.
+- `kiosq.auth.cookie-secure` is `true` except in the `local` profile and tests.
+- Local frontend against a remote API (for example staging): set `DEV_API_PROXY_TARGET` and `VITE_API_BASE_URL=http://localhost:5173` in `frontend/kiosq/.env`. The Vite dev server forwards `/api`, so the cookie stays first-party. For Google sign-in this way, the server's `GOOGLE_REDIRECT_URI` must be `http://localhost:5173/api/v1/auth/google/callback` (add it in the Google console).
+- Flyway `V8__passwordless_login.sql` adds `login_codes` and `refresh_tokens`. A scheduled job (also run at startup) deletes stale rows.
+
+### Retired v1.0 rules (seller sign-in, when it ships)
+- "Hash passwords with BCrypt" stays true for existing password accounts and for admins. New sellers have no password.
