@@ -140,7 +140,7 @@ class AuthCatalogStartupValidationTest {
                 .run(ctx -> assertThat(ctx).hasFailed().getFailure().rootCause()
                         .hasMessageContaining("kiosq.ratelimit.idle-eviction"));
         // Every rule period is set below the 10 minute idle eviction, so only the 15 minute login window can fail.
-        runner.withPropertyValues("kiosq.ratelimit.recover-ip.period=1m",
+        runner.withPropertyValues("kiosq.ratelimit.recover-ip.period=1m", "kiosq.ratelimit.otp-request.period=1m",
                         "kiosq.ratelimit.recover-order.period=1m", "kiosq.ratelimit.contact.period=1m",
                         "kiosq.ratelimit.idle-eviction=10m")
                 .run(ctx -> assertThat(ctx).hasFailed().getFailure().rootCause()

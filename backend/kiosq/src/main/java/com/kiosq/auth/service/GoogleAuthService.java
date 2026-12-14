@@ -124,7 +124,8 @@ public class GoogleAuthService {
         }
         Seller seller = sellers.findById(pending.sellerId())
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Google sign-in failed."));
-        return SellerAuthResponse.of(jwt.issue(seller.getId(), JwtIssuer.Role.SELLER), SellerProfile.from(seller));
+        JwtIssuer.Issued issued = jwt.issueWithExpiry(seller.getId(), JwtIssuer.Role.SELLER);
+        return SellerAuthResponse.of(issued.token(), issued.expiresAt(), SellerProfile.from(seller));
     }
 
     /**

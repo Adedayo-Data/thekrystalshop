@@ -40,6 +40,7 @@ public class ResendClient {
     private final ObjectMapper mapper;
     private final String apiKey;
     private final String from;
+    private final String mailFrom;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     public ResendClient(ObjectMapper mapper,
@@ -49,6 +50,7 @@ public class ResendClient {
         this.mapper = mapper;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         // Campaign emails come from CAMPAIGN_MAIL_FROM. Replies go to that address. MAIL_FROM is the fallback.
+        this.mailFrom = from;
         this.from = campaignFrom == null || campaignFrom.isBlank() ? from : campaignFrom.trim();
     }
 
@@ -56,14 +58,26 @@ public class ResendClient {
         return !apiKey.isEmpty();
     }
 
+    /**
+     * Sends a system email (for example a sign-in code) from MAIL_FROM, not from the campaign sender whose replies
+     * go to a person.
+     */
+    public Result sendTransactional(String to, String subject, String html, String text) {
+        return post(mailFrom, to, subject, html, text, null);
+    }
+
     /** @param idempotencyKey optional. Resend ignores a repeat of the same key, so a retry never double-sends. */
     public Result send(String to, String subject, String html, String text, String idempotencyKey) {
+        return post(from, to, subject, html, text, idempotencyKey);
+    }
+
+    private Result post(String sender, String to, String subject, String html, String text, String idempotencyKey) {
         if (!isConfigured()) {
             return new Result(false, false, "Email is not set up");
         }
         try {
             Map<String, Object> body = new LinkedHashMap<>();
-            body.put("from", from);
+            body.put("from", sender);
             body.put("to", List.of(to));
             body.put("subject", subject);
             body.put("html", html);

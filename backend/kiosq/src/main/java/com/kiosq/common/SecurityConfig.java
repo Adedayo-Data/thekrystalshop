@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/products/*/events").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/contact").permitAll()
                 .requestMatchers("/api/v1/orders", "/api/v1/orders/**").permitAll()
+                // Signed-in sellers only. These must come before the public auth paths below.
+                .requestMatchers("/api/v1/auth/logout-all", "/api/v1/auth/step-up/**").hasRole("SELLER")
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/api/v1/webhooks/flutterwave").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

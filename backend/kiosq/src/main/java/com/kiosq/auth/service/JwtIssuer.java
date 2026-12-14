@@ -44,17 +44,28 @@ public class JwtIssuer {
         this.clock = clock;
     }
 
+    /** A signed token and the moment it stops working. */
+    public record Issued(String token, Instant expiresAt) {
+    }
+
     /** Claims: sub = id, role = SELLER or ADMIN, iat = now, exp = now + ttl(role). */
     public String issue(UUID subject, Role role) {
+        return issueWithExpiry(subject, role).token();
+    }
+
+    /** Same token as {@link #issue}, with its expiry so the API can tell the app when to refresh. */
+    public Issued issueWithExpiry(UUID subject, Role role) {
         Instant now = clock.instant();
         Duration ttl = role == Role.ADMIN ? adminTtl : sellerTtl;
-        return Jwts.builder()
+        Instant expiresAt = now.plus(ttl);
+        String token = Jwts.builder()
                 .subject(subject.toString())
                 .claim("role", role.name())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(ttl)))
+                .expiration(Date.from(expiresAt))
                 .signWith(key)
                 .compact();
+        return new Issued(token, expiresAt);
     }
 
     /** Throws IllegalStateException naming the variable. The value is never echoed. */

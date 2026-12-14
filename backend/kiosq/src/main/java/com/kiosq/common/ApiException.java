@@ -36,6 +36,7 @@ public class ApiException extends RuntimeException {
             case CONFLICT -> "The order was changed by another request. Please try again.";
             case FORBIDDEN -> "You are not allowed to do this.";
             case UNAUTHORIZED -> "Please log in to continue.";
+            case STEP_UP_REQUIRED -> "Confirm it is you with a code from your email before changing this.";
             case NOT_FOUND -> "We could not find what you asked for.";
             case ORDER_EXPIRED -> "This order has expired.";
             case PAYMENT_INITIATION_UNAVAILABLE -> "Payment cannot be started right now. Please try again shortly.";

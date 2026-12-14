@@ -1,19 +1,24 @@
 import { Outlet, useNavigate } from 'react-router'
+import { logout as signOut } from '../api/auth'
 import { getProfile } from '../api/seller'
 import AppHeader from '../components/AppHeader'
 import Button from '../components/Button'
 import SellerTabs from '../components/SellerTabs'
-import tokenStore, { tokenExpiresSoon } from '../lib/tokenStore'
+import { clearSellerSession } from '../lib/session'
 import { useAsync } from '../lib/useAsync'
 
 export default function SellerLayout() {
   const navigate = useNavigate()
   const { state } = useAsync(getProfile, [])
-  const token = tokenStore.getSeller()
-  const expiresSoon = token ? tokenExpiresSoon(token) : false
 
-  function logout() {
-    tokenStore.clearSeller()
+  /** Ends this device's session on the server (best effort), then forgets it here. */
+  async function logout() {
+    try {
+      await signOut()
+    } catch {
+      // The cookie then expires on its own. Signing out locally still works.
+    }
+    clearSellerSession()
     navigate('/login', { replace: true })
   }
 
@@ -22,16 +27,11 @@ export default function SellerLayout() {
       <AppHeader
         storeName={state.status === 'ready' ? state.data.storeName : undefined}
         action={
-          <Button variant="secondary" onClick={logout} className="px-4">
+          <Button variant="secondary" onClick={() => void logout()} className="px-4">
             Log out
           </Button>
         }
       />
-      {expiresSoon ? (
-        <p role="status" className="border-b-2 border-ink bg-warn-wash px-4 py-2 text-sm text-ink">
-          Your login expires soon. Log in again to keep working.
-        </p>
-      ) : null}
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row md:gap-8 md:px-8 md:py-6">
         <div className="hidden md:block">
           <SellerTabs />

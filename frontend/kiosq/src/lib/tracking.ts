@@ -1,4 +1,5 @@
 import { trackProductEvent } from '../api/products'
+import { hasSessionHint } from './session'
 import { tokenStore } from './tokenStore'
 
 const VISITOR_KEY = 'kiosq.visitor'
@@ -21,6 +22,6 @@ function visitorId(): string {
  * browser, so owners testing their own links do not inflate the numbers. Failures are ignored on purpose.
  */
 export function trackEvent(productId: string, type: 'VIEW' | 'BUY_TAP'): void {
-  if (tokenStore.getSeller() || tokenStore.getAdmin()) return
+  if (hasSessionHint() || tokenStore.getAdmin()) return
   trackProductEvent(productId, { type, visitorId: visitorId() }).catch(() => undefined)
 }

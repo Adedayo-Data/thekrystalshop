@@ -39,6 +39,7 @@ class SellerProfileIT extends AbstractPostgresIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
     @Autowired ObjectMapper json;
+    @Autowired com.kiosq.auth.service.StepUpTokenService stepUpTokens;
 
     private String register(String email, String phone) throws Exception {
         return register(email, phone, "Ada Fabrics");
@@ -54,9 +55,25 @@ class SellerProfileIT extends AbstractPostgresIT {
         return json.readTree(res).get("token").asText();
     }
 
+    /** Sends the update with a valid step-up pass, as the app does after the seller types the emailed code. */
     private ResultActions putProfile(String token, String body) throws Exception {
-        return mvc.perform(put(PATH).header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON).content(body));
+        return putProfileWithPass(token, body, passFor(token));
+    }
+
+    private ResultActions putProfileWithPass(String token, String body, String pass) throws Exception {
+        var request = put(PATH).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(body);
+        if (pass != null) {
+            request.header("X-Step-Up-Token", pass);
+        }
+        return mvc.perform(request);
+    }
+
+    /** A step-up pass for the seller the access token belongs to. */
+    private String passFor(String accessToken) throws Exception {
+        String payload = new String(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]),
+                java.nio.charset.StandardCharsets.UTF_8);
+        return stepUpTokens.issue(UUID.fromString(json.readTree(payload).get("sub").asText())).token();
     }
 
     private static String profileBody(String phone, String bankFields) {

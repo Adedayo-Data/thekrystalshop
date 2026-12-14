@@ -161,7 +161,8 @@ class AccountFieldValidationPropertyTest {
             when(encoder.encode(anyString())).thenAnswer(i -> "HASH:" + i.getArgument(0));
             when(sellers.findByEmailLower(anyString())).thenReturn(Optional.empty());
             when(sellers.findByWhatsappPhone(anyString())).thenReturn(Optional.empty());
-            when(jwt.issue(any(), any())).thenReturn("jwt");
+            when(jwt.issueWithExpiry(any(), any()))
+                    .thenReturn(new JwtIssuer.Issued("jwt", java.time.Instant.parse("2026-01-01T00:15:00Z")));
             when(accounts.create(anyString(), anyString(), anyString(), anyString(), anyString()))
                     .thenAnswer(i -> new Seller(UUID.randomUUID(), i.getArgument(2), i.getArgument(4),
                             i.getArgument(0), i.getArgument(1), i.getArgument(3)));

@@ -83,21 +83,19 @@ describe('Property 7: Token is read from fragment or query', () => {
     )
   })
 
-  it('keeps seller JWT in local storage and admin JWT in session storage', async () => {
-    const { createTokenStore, SELLER_KEY, ADMIN_KEY } = await stubbedModule()
+  it('keeps the admin JWT in session storage only and has no seller token storage', async () => {
+    const { createTokenStore, ADMIN_KEY } = await stubbedModule()
     const local = new MemoryStorage()
     const session = new MemoryStorage()
     const store = createTokenStore(local, session)
-    store.setSeller('s')
     store.setAdmin('a')
-    expect(local.getItem(SELLER_KEY)).toBe('s')
     expect(session.getItem(ADMIN_KEY)).toBe('a')
     expect(local.getItem(ADMIN_KEY)).toBeNull()
-    expect(session.getItem(SELLER_KEY)).toBeNull()
-    store.clearSeller()
     store.clearAdmin()
-    expect(store.getSeller()).toBeNull()
     expect(store.getAdmin()).toBeNull()
+    // The seller session is memory only (session.ts), so the store has no seller methods at all.
+    expect('getSeller' in store).toBe(false)
+    expect('setSeller' in store).toBe(false)
   })
 })
 
