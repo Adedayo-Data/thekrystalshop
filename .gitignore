@@ -6,3 +6,5 @@
 docs/
 # Storefront renderer: separate repo with its own remote
 kiosq-storefront/
+# JetBrains IDE settings
+.idea/
