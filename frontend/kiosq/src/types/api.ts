@@ -58,8 +58,28 @@ export interface SellerProfile {
 }
 
 export interface SellerAuthResponse {
+  /** Short-lived access token. Keep it in memory only. */
   token: string
+  /** When the access token stops working (ISO-8601 UTC). */
+  expiresAt: string | null
   profile: SellerProfile
+}
+
+/** POST /api/v1/auth/otp/request and /auth/otp/verify bodies. */
+export interface OtpRequestBody {
+  email: string
+}
+
+export interface OtpVerifyBody {
+  email: string
+  code: string
+  ref?: string
+}
+
+/** POST /api/v1/auth/step-up/verify. Send stepUpToken as the X-Step-Up-Token header. */
+export interface StepUpResponse {
+  stepUpToken: string
+  expiresAt: string
 }
 
 export interface AdminProfile {
@@ -329,6 +349,7 @@ export type ErrorCode =
   | 'CONFLICT'
   | 'FORBIDDEN'
   | 'UNAUTHORIZED'
+  | 'STEP_UP_REQUIRED'
   | 'NOT_FOUND'
   | 'ORDER_EXPIRED'
   | 'PAYMENT_INITIATION_UNAVAILABLE'

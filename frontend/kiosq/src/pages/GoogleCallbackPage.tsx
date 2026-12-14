@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { googleExchange } from '../api/auth'
 import LoadingState from '../components/LoadingState'
-import tokenStore from '../lib/tokenStore'
+import { setSellerSession } from '../lib/session'
 import { useSeo } from '../lib/useSeo'
 
 /** Lands here after Google. Reads the one-time code from the URL fragment, removes it, and signs the seller in. */
@@ -25,7 +25,7 @@ export default function GoogleCallbackPage() {
     }
     googleExchange(code).then(
       (res) => {
-        tokenStore.setSeller(res.token)
+        setSellerSession(res.token, res.expiresAt)
         navigate(res.profile.whatsappPhone ? '/app' : '/app/profile', { replace: true })
       },
       () => setFailed(true),
