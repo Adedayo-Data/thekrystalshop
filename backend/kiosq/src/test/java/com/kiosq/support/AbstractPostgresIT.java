@@ -40,6 +40,7 @@ import org.springframework.test.context.TestPropertySource;
 // cap in RateLimitProperties. A subclass can lower them with its own @TestPropertySource.
 @TestPropertySource(properties = {
         "kiosq.ratelimit.auth.capacity=1000000",
+        "kiosq.ratelimit.otp-request.capacity=1000000",
         "kiosq.ratelimit.recover-ip.capacity=1000000",
         "kiosq.ratelimit.recover-order.capacity=1000000",
         "kiosq.ratelimit.deliver.capacity=1000000",
@@ -51,6 +52,9 @@ public abstract class AbstractPostgresIT {
     /** 32 bytes of 0x01..0x20, base64 encoded. Test use only. */
     public static final String TEST_PIN_ENCRYPTION_KEY = Base64.getEncoder().encodeToString(testKeyBytes());
 
+    /** 32 bytes of 0x02, base64 encoded. Test use only. */
+    public static final String TEST_OTP_HMAC_KEY = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", SharedPostgres::jdbcUrl);
@@ -58,6 +62,7 @@ public abstract class AbstractPostgresIT {
         registry.add("spring.datasource.password", SharedPostgres::password);
         registry.add("kiosq.cloudinary.cloud-name", () -> "kiosq-test");
         registry.add("kiosq.security.pin-encryption-key", () -> TEST_PIN_ENCRYPTION_KEY);
+        registry.add("kiosq.security.otp-hmac-key", () -> TEST_OTP_HMAC_KEY);
         registry.add("kiosq.security.jwt-secret",
                 () -> "test-jwt-secret-test-jwt-secret-test-jwt-secret-1234567890");
         registry.add("kiosq.security.frontend-origin", () -> "http://localhost:5173");
@@ -91,7 +96,8 @@ public abstract class AbstractPostgresIT {
     protected void truncateAllData() throws SQLException {
         // Child tables first is not required with CASCADE, but the full list keeps intent clear.
         List<String> tables = List.of(
-                "audit_entries", "ledger_entries", "disputes", "orders", "products", "sellers", "admins");
+                "audit_entries", "ledger_entries", "disputes", "orders", "products", "sellers", "admins",
+                "login_codes", "refresh_tokens");
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement()) {
             boolean previousAutoCommit = connection.getAutoCommit();
@@ -122,6 +128,13 @@ public abstract class AbstractPostgresIT {
         @Primary
         public MutableClock mutableClock() {
             return new MutableClock();
+        }
+
+        /** Keeps the emailed codes in memory so tests can read them instead of sending mail. */
+        @Bean
+        @Primary
+        public CapturingLoginCodeSender capturingLoginCodeSender() {
+            return new CapturingLoginCodeSender();
         }
     }
 }

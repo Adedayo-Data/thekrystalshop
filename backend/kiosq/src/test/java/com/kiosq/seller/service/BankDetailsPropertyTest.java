@@ -165,11 +165,12 @@ class BankDetailsPropertyTest {
         put(body, "accountName", accountName, false);
         SellerRepository sellers = mock(SellerRepository.class);
         SellerAccountService accounts = mock(SellerAccountService.class);
-        SellerProfileService service = new SellerProfileService(sellers, accounts);
+        com.kiosq.auth.service.StepUpTokenService stepUp = mock(com.kiosq.auth.service.StepUpTokenService.class);
+        SellerProfileService service = new SellerProfileService(sellers, accounts, stepUp);
 
-        assertThatThrownBy(() -> service.update(UUID.randomUUID(), (JsonNode) body))
+        assertThatThrownBy(() -> service.update(UUID.randomUUID(), (JsonNode) body, null))
                 .isInstanceOf(ApiException.class);
-        verifyNoInteractions(sellers, accounts);
+        verifyNoInteractions(sellers, accounts, stepUp);
     }
 
     @Property(tries = 100)

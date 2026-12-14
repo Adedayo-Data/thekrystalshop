@@ -45,7 +45,7 @@ class RenderYamlTest {
     @Test
     void jwtLifetimesArePlainValues() throws IOException {
         Map<String, Map<String, Object>> vars = envVars();
-        assertThat(vars.get("JWT_SELLER_TTL")).containsEntry("value", "PT24H").doesNotContainKey("sync");
+        assertThat(vars.get("JWT_SELLER_TTL")).containsEntry("value", "PT15M").doesNotContainKey("sync");
         assertThat(vars.get("JWT_ADMIN_TTL")).containsEntry("value", "PT8H").doesNotContainKey("sync");
     }
 }
