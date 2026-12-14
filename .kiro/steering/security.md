@@ -123,3 +123,22 @@ GitHub and deployment security rules are in release-process.md. Treat the pipeli
 ### Supersedes
 - The draft spec's browser-CORS design for storefront origins (D16 in `.kiro/specs/multi-tenant-storefront-api/design.md`).
 - Known gap "Rate limiting does not cover order creation": storefront checkout must be rate limited per buyer IP and per store.
+
+### Seller sign-in: passwordless, with refresh cookie (when `passwordless-login` ships)
+Spec: `.kiro/specs/passwordless-login/`. Sellers sign in with Google or a 6-digit code emailed by Resend. Admin login is unchanged.
+- **Access token:** JWT, 15 minutes (`JWT_SELLER_TTL`), held in JavaScript memory only. Never in `localStorage`, `sessionStorage`, a URL or a log. A page reload gets a new one from the refresh cookie.
+- **Refresh token:** 32 random bytes, stored only as a SHA-256 hash in `refresh_tokens`, 60 days sliding, rotated on every use. Cookie `kiosq_rt`: `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, no `Domain` (host-only, so it never goes to `{slug}.usekiosq.shop`). The app and API must be on the same site (`usekiosq.shop` and `api.usekiosq.shop`), or browsers drop the cookie.
+- **Replay:** a used token that comes back after 30 seconds revokes its whole sign-in chain. Within 30 seconds it is treated as a lost response. `POST /auth/logout` ends one device, `POST /auth/logout-all` ends all of them.
+- **CSRF:** `/auth/refresh` and `/auth/logout` return 403 unless `Origin` equals `FRONTEND_ORIGIN`, on top of `SameSite=Strict`. CORS allows credentials for that one exact origin only, never a wildcard.
+- **Codes:** `POST /auth/otp/request` answers `202 {}` for any well-formed email, so accounts cannot be discovered. A seller row is created only after the correct code. Codes are stored as HMAC-SHA256 with `OTP_HMAC_KEY` (a different key per environment, at least 32 bytes), valid 10 minutes, single use, 5 wrong tries, one per minute and five per hour per email, 20 requests per hour per IP. Never log a code or the email it was sent to.
+- **Step-up:** changing, setting or clearing payout bank details needs `X-Step-Up-Token`, a 5 minute pass from `POST /auth/step-up/verify` after a fresh emailed code. Missing or invalid: `403 STEP_UP_REQUIRED`. The pass has no `role` claim, so it is never accepted as a sign-in. Every bank change writes an audit entry with bank names only, never account numbers. New money-adjacent actions on a seller account should use the same pass.
+- **Logged out of other devices:** an access token already issued works until it expires (at most 15 minutes) after a logout. That is why money-changing actions use step-up and not the session alone.
+- **Password sign-in and sign-up** stay for one release behind `PASSWORD_LOGIN_ENABLED`, then are removed.
+- **Local development against another server:** use the Vite proxy (`DEV_API_PROXY_TARGET`, see `frontend/kiosq/.env.example`), because a cookie from another site is not sent.
+
+### Supersedes (seller sign-in)
+- "JWT handling (frontend)": the seller JWT is no longer in `localStorage` key `kiosq.seller.jwt` and no longer lasts 24 hours. The admin JWT rules are unchanged.
+- "Logout clears the token. There are no refresh tokens or revocation in the MVP": refresh tokens and revocation now exist for sellers.
+- Known gaps "No password reset, refresh tokens, email verification or JWT revocation": covered for sellers (an emailed code replaces the password, and a sign-in proves the email). Access tokens still cannot be revoked before they expire.
+- Browser storage: the only seller key kept in `localStorage` is `kiosq.session` (a flag, not a credential, that tells the app to ask the server for a session). The app deletes the old `kiosq.seller.jwt` key on load.
+- `X-Step-Up-Token` joins `Authorization` and `X-Order-Token` as a header that must never be logged or put in a URL.

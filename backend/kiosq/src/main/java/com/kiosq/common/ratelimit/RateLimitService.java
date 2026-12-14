@@ -67,7 +67,10 @@ public class RateLimitService {
     }
 
     static List<RateLimitRule> defaultRules(RateLimitProperties props) {
+        // The first matching rule wins, so the narrower login-code rule must come before the general auth rule.
         return List.of(
+                new RateLimitRule("otp-request", "POST", "/api/v1/auth/otp/request",
+                        List.of(scoped(Scope.CLIENT_IP, props.getOtpRequest()))),
                 new RateLimitRule("auth", null, "/api/v1/auth/**",
                         List.of(scoped(Scope.CLIENT_IP, props.getAuth()))),
                 new RateLimitRule("recover", "POST", "/api/v1/orders/{id}/recover-token",

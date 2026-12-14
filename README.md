@@ -13,7 +13,9 @@ New variables for auth and catalog:
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloud name used to check submitted image URLs. The backend rejects image URLs from any other Cloudinary cloud. |
 | `INITIAL_ADMIN_EMAIL` | No | Email of the first admin, created on startup when set. |
 | `INITIAL_ADMIN_PASSWORD` | No | Password for that first admin. Set both or neither. |
-| `JWT_SELLER_TTL` | No | Seller token lifetime. Overrides the default (24h). |
+| `OTP_HMAC_KEY` | Yes | Key that signs emailed login codes: base64 of at least 32 random bytes. Make one with `openssl rand -base64 32`. Use a different key in every environment. |
+| `PASSWORD_LOGIN_ENABLED` | No | `true` (default) keeps password login and sign-up for one more release. `false` turns them off. |
+| `JWT_SELLER_TTL` | No | Seller access token lifetime. Overrides the default (15 minutes). The refresh cookie keeps sellers signed in for up to 60 days. |
 | `JWT_ADMIN_TTL` | No | Admin token lifetime. Overrides the default (8h). |
 | `KIOSQ_RATELIMIT_*` | No | Overrides for the rate limit settings, for example `KIOSQ_RATELIMIT_AUTH_CAPACITY`. Defaults live in `application.properties`. |
 

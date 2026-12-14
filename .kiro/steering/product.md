@@ -114,3 +114,8 @@ Kiosq is a suite of tools that helps people who sell online, and people who want
 - Copy rule on stock counts: real, tracked stock may be shown (for example "Only 2 left"). Invented counts stay forbidden.
 - Copy rule wording: "Pay safe with Kiosq" and "Transactions protected by Kiosq" stay correct while every order is protected. When protection becomes optional, they may only describe protected orders.
 - The "Beta success targets" date (26 November 2026) has passed. The founder sets new targets.
+
+### Seller sign-up and login (when `passwordless-login` ships)
+- Sellers join and log in with Google or an emailed 6-digit code. There is one screen for both: a new email becomes a store only after the right code is typed. No password to choose or forget.
+- A seller stays signed in for up to 60 days of use. Changing payout bank details asks for a fresh emailed code, because money moves from there. Sellers can log out of all devices from the profile page.
+- MVP loop step 1 ("Merchant signs up in under 60 seconds") now means: email, code, done. Store name and WhatsApp number are added on the profile page right after.

@@ -3,7 +3,7 @@ import CookieChoicesButton from "../components/CookieChoicesButton";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { SUPPORT_EMAIL, WATERMARK_LABEL } from "../lib/config";
-import { hasActiveSellerSession } from "../lib/tokenStore";
+import { hasSessionHint } from "../lib/session";
 
 // Drop a photo named hero.jpg, hero.png or hero.webp into src/assets/landing/ and it shows in the hero box.
 // Without one, the box shows a placeholder icon.
@@ -56,7 +56,7 @@ const LINK_BASE =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-6 py-2 text-base font-bold";
 
 export default function LandingPage() {
-  const signedIn = hasActiveSellerSession();
+  const signedIn = hasSessionHint();
   return (
     <div className="min-h-dvh bg-paper">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">

@@ -3,6 +3,7 @@ package com.kiosq.auth.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.kiosq.auth.dto.SellerAuthResponse;
 import com.kiosq.auth.service.GoogleAuthService;
+import com.kiosq.auth.service.SellerSessionService;
 import com.kiosq.common.StrictJson;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,11 +33,13 @@ public class GoogleAuthController {
     private static final String COOKIE_PATH = "/api/v1/auth/google";
 
     private final GoogleAuthService google;
+    private final SellerSessionService sessions;
     private final String frontendOrigin;
 
-    public GoogleAuthController(GoogleAuthService google,
+    public GoogleAuthController(GoogleAuthService google, SellerSessionService sessions,
                                 @Value("${kiosq.security.frontend-origin:}") String frontendOrigin) {
         this.google = google;
+        this.sessions = sessions;
         this.frontendOrigin = frontendOrigin.trim().replaceAll("/+$", "");
     }
 
@@ -77,9 +80,12 @@ public class GoogleAuthController {
     }
 
     @PostMapping(value = "/exchange", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public SellerAuthResponse exchange(@RequestBody JsonNode body) {
+    public SellerAuthResponse exchange(@RequestBody JsonNode body, HttpServletRequest request,
+                                       HttpServletResponse response) {
         String code = body == null ? null : StrictJson.text(body.get("code")).orElse(null);
-        return google.exchange(code);
+        SellerAuthResponse result = google.exchange(code);
+        sessions.attachCookie(result.profile().id(), request, response);
+        return result;
     }
 
     private String failureUrl() {

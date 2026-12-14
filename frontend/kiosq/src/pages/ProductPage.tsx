@@ -18,17 +18,20 @@ import { deliveryUrl } from '../lib/cloudinary'
 import { nairaForSchema, useSeo } from '../lib/useSeo'
 import { formatNaira } from '../lib/money'
 import { trackEvent } from '../lib/tracking'
-import { tokenStore } from '../lib/tokenStore'
+import { ensureSellerSession } from '../api/client'
+import { getSessionStatus, hasSessionHint } from '../lib/session'
 import { useAsync } from '../lib/useAsync'
 
 /**
  * Returns the seller's own product when the list contains the id. Any failure
- * (or no seller token) gives null, which means the buyer view. The JWT is
+ * (or no seller session) gives null, which means the buyer view. The JWT is
  * never decoded here; the server decides by what it returns.
  */
 async function findOwnProduct(id: string): Promise<SellerProduct | null> {
-  if (!tokenStore.getSeller()) return null
+  if (!hasSessionHint()) return null
   try {
+    await ensureSellerSession()
+    if (getSessionStatus() !== 'signedIn') return null
     const list = await listSellerProducts()
     return list.find((p) => p.id === id) ?? null
   } catch {

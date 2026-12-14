@@ -15,8 +15,14 @@ export const getDashboard = () => request<DashboardSummary>('/seller/dashboard',
 
 export const getProfile = () => request<SellerProfile>('/seller/profile', { auth: 'seller' })
 
-export const updateProfile = (body: UpdateProfileRequest) =>
-  request<SellerProfile>('/seller/profile', { method: 'PUT', body, auth: 'seller' })
+/** `stepUpToken` is the 5 minute pass from an emailed code. The server needs it only when payout details change. */
+export const updateProfile = (body: UpdateProfileRequest, stepUpToken?: string) =>
+  request<SellerProfile>('/seller/profile', {
+    method: 'PUT',
+    body,
+    auth: 'seller',
+    headers: stepUpToken ? { 'X-Step-Up-Token': stepUpToken } : undefined,
+  })
 
 export const listOrders = () => request<SellerOrderSummary[]>('/seller/orders', { auth: 'seller' })
 

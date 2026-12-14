@@ -6,7 +6,7 @@ const GENERIC_RETRY = 'Something went wrong on our side. Try again.'
 
 /**
  * User-facing message for an API error. `context` lets a flow override a
- * message: 'login' (401), 'recover-token' (403).
+ * message: 'login' (401), 'code' (401, emailed code), 'recover-token' (403).
  */
 export function messageFor(error: ApiError, context?: string): string {
   switch (error.code) {
@@ -16,7 +16,11 @@ export function messageFor(error: ApiError, context?: string): string {
     case 'CONFLICT':
       return error.message
     case 'UNAUTHORIZED':
+      // For an emailed code the server's own words are the clearest ("not right or has expired").
+      if (context === 'code') return error.message
       return context === 'login' ? 'Wrong details, try again' : 'Please sign in again.'
+    case 'STEP_UP_REQUIRED':
+      return 'Confirm it is you with the code we email you, then try again.'
     case 'FORBIDDEN':
       return context === 'recover-token'
         ? 'We could not match that phone number'

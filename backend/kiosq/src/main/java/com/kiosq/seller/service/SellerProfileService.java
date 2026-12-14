@@ -1,6 +1,7 @@
 package com.kiosq.seller.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.kiosq.auth.service.StepUpTokenService;
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
 import com.kiosq.common.PhoneNormalizer;
@@ -10,6 +11,7 @@ import com.kiosq.seller.dto.ProfileUpdate;
 import com.kiosq.seller.dto.SellerProfile;
 import com.kiosq.seller.entity.Seller;
 import com.kiosq.seller.repository.SellerRepository;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -22,10 +24,12 @@ public class SellerProfileService {
 
     private final SellerRepository sellers;
     private final SellerAccountService accounts;
+    private final StepUpTokenService stepUp;
 
-    public SellerProfileService(SellerRepository sellers, SellerAccountService accounts) {
+    public SellerProfileService(SellerRepository sellers, SellerAccountService accounts, StepUpTokenService stepUp) {
         this.sellers = sellers;
         this.accounts = accounts;
+        this.stepUp = stepUp;
     }
 
     public SellerProfile get(UUID sellerId) {
@@ -33,8 +37,16 @@ public class SellerProfileService {
         return SellerProfile.from(seller);
     }
 
-    public SellerProfile update(UUID sellerId, JsonNode body) {
+    /**
+     * Changing the payout bank details (setting, replacing or clearing them) needs the pass from a fresh emailed code,
+     * because a signed-in session lasts weeks. Everything else on the profile needs only the session.
+     */
+    public SellerProfile update(UUID sellerId, JsonNode body, String stepUpToken) {
         ProfileUpdate update = validate(body);
+        Seller current = sellers.findById(sellerId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        if (bankChanges(current, update.bankDetails())) {
+            stepUp.require(stepUpToken, sellerId);
+        }
         sellers.findByWhatsappPhone(update.whatsappPhone()).ifPresent(other -> {
             if (!other.getId().equals(sellerId)) {
                 throw new ApiException(ErrorCode.CONFLICT,
@@ -42,6 +54,17 @@ public class SellerProfileService {
             }
         });
         return SellerProfile.from(accounts.updateProfile(sellerId, update));
+    }
+
+    /** True when the new bank details differ from what is stored. {@code null} means "clear them". */
+    static boolean bankChanges(Seller current, BankDetails requested) {
+        if (requested == null) {
+            return current.getBankName() != null || current.getAccountNumber() != null
+                    || current.getAccountName() != null;
+        }
+        return !Objects.equals(current.getBankName(), requested.bankName())
+                || !Objects.equals(current.getAccountNumber(), requested.accountNumber())
+                || !Objects.equals(current.getAccountName(), requested.accountName());
     }
 
     /** Pure validation. Fields are checked in order and the first failure names its field. */

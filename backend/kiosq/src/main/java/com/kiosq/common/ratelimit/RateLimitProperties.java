@@ -16,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
 public class RateLimitProperties implements InitializingBean {
 
     private final Rule auth = new Rule(60, Duration.ofMinutes(1));
+    // Emailed login codes: every request sends an email, so this is limited per IP.
+    private final Rule otpRequest = new Rule(20, Duration.ofHours(1));
     private final Rule recoverIp = new Rule(20, Duration.ofHours(1));
     private final Rule recoverOrder = new Rule(5, Duration.ofHours(1));
     private final Rule deliver = new Rule(60, Duration.ofMinutes(1));
@@ -37,6 +39,7 @@ public class RateLimitProperties implements InitializingBean {
     public void validate() {
         Duration longest = Duration.ZERO;
         longest = checkRule("auth", auth, longest);
+        longest = checkRule("otp-request", otpRequest, longest);
         longest = checkRule("recover-ip", recoverIp, longest);
         longest = checkRule("recover-order", recoverOrder, longest);
         longest = checkRule("deliver", deliver, longest);
@@ -92,6 +95,10 @@ public class RateLimitProperties implements InitializingBean {
 
     public Rule getAuth() {
         return auth;
+    }
+
+    public Rule getOtpRequest() {
+        return otpRequest;
     }
 
     public Rule getRecoverIp() {

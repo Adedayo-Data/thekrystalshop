@@ -1,5 +1,7 @@
 package com.kiosq.seller.service;
 
+import com.kiosq.audit.service.AuditService;
+import com.kiosq.common.Actor;
 import com.kiosq.common.ApiException;
 import com.kiosq.common.ErrorCode;
 import com.kiosq.common.SlugGenerator;
@@ -7,6 +9,9 @@ import com.kiosq.seller.dto.BankDetails;
 import com.kiosq.seller.dto.ProfileUpdate;
 import com.kiosq.seller.entity.Seller;
 import com.kiosq.seller.repository.SellerRepository;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,10 +32,12 @@ public class SellerAccountService {
 
     private final SellerRepository sellers;
     private final TransactionTemplate tx;
+    private final AuditService audit;
 
-    public SellerAccountService(SellerRepository sellers, PlatformTransactionManager txManager) {
+    public SellerAccountService(SellerRepository sellers, PlatformTransactionManager txManager, AuditService audit) {
         this.sellers = sellers;
         this.tx = new TransactionTemplate(txManager);
+        this.audit = audit;
     }
 
     static final String STORE_NAME_TAKEN = "This store name is already taken. Try another one.";
@@ -111,9 +118,10 @@ public class SellerAccountService {
             return tx.execute(status -> {
                 Seller seller = sellers.findById(sellerId)
                         .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+                BankDetails bank = update.bankDetails();
+                auditBankChange(seller, bank);
                 seller.updateProfile(update.fullName(), update.storeName(), update.whatsappPhone());
                 seller.setStoreSlug(newSlug);
-                BankDetails bank = update.bankDetails();
                 if (bank == null) {
                     seller.setBankDetails(null, null, null);
                 } else {
@@ -124,6 +132,30 @@ public class SellerAccountService {
         } catch (DataIntegrityViolationException e) {
             throw toConflict(e);
         }
+    }
+
+    /**
+     * Records a change of payout bank details in the same transaction as the change. Only bank names and yes/no flags
+     * are written, never an account number.
+     */
+    private void auditBankChange(Seller seller, BankDetails requested) {
+        String oldBank = seller.getBankName();
+        String newBank = requested == null ? null : requested.bankName();
+        boolean changed = requested == null
+                ? oldBank != null || seller.getAccountNumber() != null || seller.getAccountName() != null
+                : !Objects.equals(oldBank, newBank)
+                        || !Objects.equals(seller.getAccountNumber(), requested.accountNumber())
+                        || !Objects.equals(seller.getAccountName(), requested.accountName());
+        if (!changed) {
+            return;
+        }
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("previousBankName", oldBank);
+        details.put("newBankName", newBank);
+        details.put("cleared", requested == null);
+        details.put("accountNumberChanged",
+                requested == null || !Objects.equals(seller.getAccountNumber(), requested.accountNumber()));
+        audit.record(null, "BANK_DETAILS_CHANGED", null, null, Actor.seller(seller.getId()), details);
     }
 
     /**

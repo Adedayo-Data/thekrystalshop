@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import type { FormEvent } from 'react'
+import { logoutAll } from '../api/auth'
 import { ApiError } from '../api/client'
 import { getDashboard, getProfile, updateProfile } from '../api/seller'
 import Button from '../components/Button'
 import Card from '../components/Card'
+import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorState from '../components/ErrorState'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
 import LoadingState from '../components/LoadingState'
+import StepUpSheet from '../components/StepUpSheet'
+import type { StepUpPass } from '../components/StepUpSheet'
 import Toast from '../components/Toast'
 import { messageFor } from '../lib/errors'
+import { clearSellerSession } from '../lib/session'
 import { useAsync } from '../lib/useAsync'
 import type { SellerProfile, UpdateProfileRequest } from '../types/api'
 
@@ -42,6 +48,19 @@ function hasBank(profile: SellerProfile): boolean {
   return Boolean(profile.bankName || profile.accountNumber || profile.accountName)
 }
 
+/** True when the payout details in the request differ from what is saved (set, changed or cleared). */
+function bankChanges(profile: SellerProfile, body: UpdateProfileRequest): boolean {
+  return (
+    (body.bankName ?? null) !== (profile.bankName ?? null) ||
+    (body.accountNumber ?? null) !== (profile.accountNumber ?? null) ||
+    (body.accountName ?? null) !== (profile.accountName ?? null)
+  )
+}
+
+function passIsValid(pass: StepUpPass | null): boolean {
+  return pass !== null && Date.parse(pass.expiresAt) - Date.now() > 10_000
+}
+
 function ProfileForm({
   profile,
   needsBankReminder,
@@ -61,6 +80,9 @@ function ProfileForm({
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  // Payout details need a fresh emailed code. The pass lasts 5 minutes, so a retry does not ask again.
+  const [pass, setPass] = useState<StepUpPass | null>(null)
+  const [pending, setPending] = useState<UpdateProfileRequest | null>(null)
 
   useEffect(() => {
     if (!saved) return
@@ -101,14 +123,25 @@ function ProfileForm({
 
     setErrors(next)
     if (Object.keys(next).length > 0) return
+    if (bankChanges(profile, body) && !passIsValid(pass)) {
+      setPending(body)
+      return
+    }
+    await save(body, pass?.token)
+  }
 
+  async function save(body: UpdateProfileRequest, stepUpToken?: string) {
     setSaving(true)
     try {
-      const updated = await updateProfile(body)
+      const updated = await updateProfile(body, bankChanges(profile, body) ? stepUpToken : undefined)
       onSaved(updated)
       setSaved(true)
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.code === 'STEP_UP_REQUIRED') {
+        // The pass ran out or was refused. Ask for a new code.
+        setPass(null)
+        setPending(body)
+      } else if (err instanceof ApiError) {
         const message = messageFor(err)
         const field = err.code === 'VALIDATION_ERROR' || err.code === 'CONFLICT'
           ? fieldForMessage(err.message)
@@ -218,6 +251,17 @@ function ProfileForm({
       </Button>
 
       {saved ? <Toast message="Profile saved" /> : null}
+      {pending ? (
+        <StepUpSheet
+          onClose={() => setPending(null)}
+          onVerified={(verified) => {
+            const body = pending
+            setPass(verified)
+            setPending(null)
+            void save(body, verified.token)
+          }}
+        />
+      ) : null}
     </form>
   )
 }
@@ -227,6 +271,21 @@ export default function ProfilePage() {
   // The dashboard only drives the bank reminder. If it fails, the page still works.
   const dashboardState = useAsync(() => getDashboard(), [])
   const [override, setOverride] = useState<SellerProfile | null>(null)
+  const navigate = useNavigate()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+
+  async function signOutEverywhere() {
+    setSigningOut(true)
+    try {
+      await logoutAll()
+    } catch {
+      // If the server cannot be reached, the other devices stay signed in until their cookies run out.
+    }
+    clearSellerSession()
+    navigate('/login', { replace: true })
+  }
+
 
   if (profileState.state.status === 'loading') return <LoadingState message="Loading your profile" />
   if (profileState.state.status === 'error') {
@@ -246,6 +305,24 @@ export default function ProfilePage() {
       <h1 className="text-2xl font-bold">Profile</h1>
       <p className="text-sm text-hint">Signed in as {profile.email}</p>
       <ProfileForm profile={profile} needsBankReminder={needsBankReminder} onSaved={setOverride} />
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Signed in on other devices?</h2>
+        <p className="text-sm text-hint">
+          Log out of Kiosq on every phone and computer, including this one. Use it if you lose a phone.
+        </p>
+        <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+          Log out of all devices
+        </Button>
+      </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Log out of all devices?"
+        text="You will be logged out here too, and will need a new email code to log in again."
+        confirmLabel="Log out everywhere"
+        loading={signingOut}
+        onConfirm={() => void signOutEverywhere()}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   )
 }

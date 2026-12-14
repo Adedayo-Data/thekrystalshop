@@ -4,7 +4,7 @@ import { getConsent, setConsent, subscribeConsent } from '../lib/consent'
 import { isTrackedPath, onConsentGranted } from '../lib/googleAnalytics'
 import Button from './Button'
 
-/** Asks about Google Analytics cookies on the public pages where it would run. Accept and Decline look equal in weight. */
+/** Asks about analytics cookies on the public pages where they would run. Accept and Decline look equal in weight. */
 export default function CookieBanner() {
   const { pathname } = useLocation()
   const consent = useSyncExternalStore(subscribeConsent, getConsent, () => null)
@@ -18,8 +18,7 @@ export default function CookieBanner() {
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-sm text-ink">
-          We use Google Analytics cookies on our public pages to count visits and see which pages help. We never use
-          them on login, order or seller pages.{' '}
+          We use cookies to see how people use Kiosq, so we can make it better. Is that okay?{' '}
           <Link to="/privacy" className="font-bold underline">
             Read more
           </Link>
