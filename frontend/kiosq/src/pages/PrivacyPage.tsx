@@ -104,14 +104,11 @@ export default function PrivacyPage() {
 
       <Section title="7. Browser storage">
         <p>
-          Kiosq stores a login token in your browser so you stay signed in (sellers on the device, admins for the
-          session), and a token for each order so buyers can open their order again. We do not use advertising
-          cookies. We count page visits with Vercel Web Analytics, which sets no cookies. On our public pages (the
-          home page, product and store pages, and the legal pages) we also use Google Analytics, but only if you
-          accept it in the cookie banner. It sets cookies and sends the page address and basic device information to
-          Google. It does not run on sign-up, login, order, seller or admin pages, and ad personalisation is switched
-          off. You can change your choice at any time with the Cookie choices link at the bottom of this page. Google sign-in uses one short-lived security
-          cookie while you sign in.
+          We use cookies and similar technologies to keep you signed in, keep Kiosq secure and make it work properly.
+          These are essential, so they are always on. With your permission, we also use analytics cookies on our public
+          pages, including Google Analytics, to understand how Kiosq is used and to make it better. We do not use
+          advertising cookies. You can change your choice at any time with the Cookie choices link at the bottom of
+          this page.
         </p>
       </Section>
 
