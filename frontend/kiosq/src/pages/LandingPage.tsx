@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import CookieChoicesButton from "../components/CookieChoicesButton";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
-import { SUPPORT_EMAIL, WATERMARK_LABEL } from "../lib/config";
+import { SUPPORT_EMAIL, WATERMARK_LABEL, WHATSAPP_COMMUNITY_URL } from "../lib/config";
 import { hasSessionHint } from "../lib/session";
 
 // Drop a photo named hero.jpg, hero.png or hero.webp into src/assets/landing/ and it shows in the hero box.
@@ -224,6 +224,23 @@ export default function LandingPage() {
             Create your free shop
             <Icon name="chevron" />
           </Link>
+        </section>
+        <section
+          aria-labelledby="community"
+          className="flex flex-col items-start gap-4 rounded-card border-2 border-ink bg-card p-6 md:flex-row md:items-center md:justify-between md:p-8"
+        >
+          <h2 id="community" className="text-xl font-extrabold text-ink md:text-2xl">
+            Join our WhatsApp community
+          </h2>
+          <a
+            href={WHATSAPP_COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${LINK_BASE} w-full border-ink bg-kiosq-green text-black md:w-auto`}
+          >
+            <Icon name="whatsapp" />
+            Join on WhatsApp
+          </a>
         </section>
       </main>
 

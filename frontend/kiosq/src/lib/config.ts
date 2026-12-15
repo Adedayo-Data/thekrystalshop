@@ -11,6 +11,8 @@ export const SITE_HOST = 'usekiosq.shop'
 export const SITE_URL = 'https://usekiosq.shop'
 /** Google Analytics measurement ID. Public by design. Loaded only after consent, on the pages listed in googleAnalytics.ts. */
 export const GA_MEASUREMENT_ID = 'G-GWBRZHQF4B'
+/** Invite link to the Kiosq WhatsApp community. */
+export const WHATSAPP_COMMUNITY_URL = 'https://chat.whatsapp.com/LS3TRnuARpMDQoADCEGS6K'
 /** Where buyers and sellers write for help. */
 export const SUPPORT_EMAIL = 'support@usekiosq.shop'
 
